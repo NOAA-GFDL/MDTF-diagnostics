@@ -1,16 +1,17 @@
 MJO Diagnostic Suite from the AMWG package
-Based on the <a href="http://www.ncl.ucar.edu/Applications/mjoclivar.shtml">MJO Clivar suite developed for observational data by Dennis Shea at NCAR</a>
-
+Based on the <a href="https://www.ncl.ucar.edu/Applications/mjoclivar.shtml">MJO CLIVAR suite developed for observational data by Dennis Shea at NCAR</a>
 
 Figures produced
 <ul>
-<li><a href="http://www.ncl.ucar.edu/Applications/Images/mjoclivar_2_2_lg.png">Time series</a> of daily 200 hPa zonal wind anomalies averaged over 10N-10S.
- bandpass filtered for 20-100 day period, calculates MJO Index ( running variance of the bandpass filtered data)
-<li><a href="http://www.ncl.ucar.edu/Applications/Images/mjoclivar_12_1_lg.png">EOF analysis 30S-30N</a>
- of precipitation, upward long-wave radiation flux at the top of the model, zonal wind at 200 and 850 hPa.
-<li><a href="http://www.ncl.ucar.edu/Applications/Images/mjoclivar_9_1_lg.png">Lag-lon correlations of precip and zonal wind for summer, winter, annual
-<li> Wave-number frequency spectra 
-<li> Composite life cycles
+<li><a href="https://www.ncl.ucar.edu/Applications/Images/mjoclivar_2_2_lg.png">Time series</a> of daily 200 hPa zonal wind averaged over 10S-10N,
+ band-pass filtered for 20-100 day periods, and the MJO index (101-day running variance of the band-pass filtered wind)
+<li><a href="https://www.ncl.ucar.edu/Applications/Images/mjoclivar_12_1_lg.png">EOF analysis 30S-30N</a>
+ of precipitation, outgoing longwave radiation, and zonal and meridional wind at 200 and 850 hPa, for winter and summer
+<li><a href="https://www.ncl.ucar.edu/Applications/Images/mjoclivar_9_1_lg.png">Lag-longitude and lag-latitude correlations</a> of precipitation and 850 hPa zonal wind for summer, winter and annual
+<li>Wavenumber-frequency spectra
+<li>Composite life cycles in 8 MJO phases from the combined OLR/U850/U200 EOF (Wheeler and Hendon 2004)
+</ul>
 
-Data requirements: daily fields of precipation, rlut, u200, u850, v200, v850
-The code is in Python (ported from NCL)
+Data requirements: daily pr, rlut, u200, u850, v200, v850
+The code is in Python (numpy, scipy, xarray, matplotlib, cartopy). It was ported from NCL in 2026,
+starting from Cora Schneck's (NCAR GeoCAT) <a href="https://github.com/cyschneck/geocat-research/tree/main/mjo">Python versions of the NCL MJO functions</a>.

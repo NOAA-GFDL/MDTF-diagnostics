@@ -8,12 +8,16 @@ This module computes many of the diagnostics described by the
 <a href="http://www.wmo.int/pages/prog/arep/wwrp/new/MJO_Task_Force_index.html">WGNE
   MJO Task Force</a> and <a href="https://www.ncl.ucar.edu/Applications/mjoclivar.shtml">developed</a>
     by Dennis Shea for observational data. Using daily
-precipitation, outgoing longwave radiation, zonal wind at 850 and 200 hPa
-and meridional wind at 200 hPa, the module computes anomalies,
+precipitation, outgoing longwave radiation, and zonal and meridional wind at 850 and 200 hPa,
+the module computes anomalies,
 bandpass-filters for the 20-100 day period, calculates the MJO Index as
 defined as the running variance over the bandpass filtered data, performs
 an EOF analysis, and calculates lag cross-correlations, wave-number
 frequency spectra and composite life cycles of MJO events.
+<P>
+The module is written in Python. It was ported from NCL in 2026, starting from
+<a href="https://github.com/cyschneck/geocat-research/tree/main/mjo">Cora Schneck's (NCAR GeoCAT)
+Python versions of the NCL MJO functions</a>. The observational figures were made with the NCL version.
 <P>
 <a href="https://mdtf-diagnostics.readthedocs.io/en/latest/sphinx_pods/MJO_suite.html">
     Full Documentation and Contact Information</a>

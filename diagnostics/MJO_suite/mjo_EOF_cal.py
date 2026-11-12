@@ -15,6 +15,7 @@ from daily_netcdf import out_dir
 NEOF = 2
 LAT_S, LAT_N = -20., 20.
 MXLAG = 25
+LEAD = 10   # days; about a quarter of the MJO period
 
 
 def pc_file():
@@ -37,6 +38,15 @@ def main():
     eof, pcvar, _ = U.eofunc(cdata, NEOF)
     pcs = U.eofunc_ts(cdata, eof)                                     # (neof, time)
     print("mjo_EOF_cal: pcvar (%) " + " ".join(f"{p:.2f}" for p in pcvar))
+    # EOF signs are arbitrary. Orient EOF2 so that PC1 leads PC2 (positive correlation of
+    # PC1(t) with PC2(t+LEAD)): the phase angle atan2(PC2, PC1) then increases with time, so
+    # life-cycle phases 1-8 follow the eastward propagation (as in Wheeler and Hendon 2004).
+    r_lead = U.escorc(pcs[0][None, :-LEAD], pcs[1][None, LEAD:])[0]
+    if r_lead < 0:
+        eof[1] = -eof[1]
+        pcs[1] = -pcs[1]
+    print(f"mjo_EOF_cal: corr(PC1(t), PC2(t+{LEAD})) = {abs(r_lead):.3f}"
+          + (" (EOF2 sign flipped)" if r_lead < 0 else ""))
 
     ceof_ts = [U.eofunc_ts(fields[i].T, eof[:, i * mlon:(i + 1) * mlon]) for i in range(3)]
     for n in range(NEOF):

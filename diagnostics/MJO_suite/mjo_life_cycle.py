@@ -1,8 +1,8 @@
 # This file is part of the MJO_suite module of the MDTF code package (see LICENSE.txt)
 """Step 7 (replaces mjo_life_cycle.ncl): composites of 20-100 day filtered OLR (color) and 850 hPa
 wind (vectors) for the 8 MJO phases on days with PC1^2 + PC2^2 > 1, for May-Oct (summer) and
-Nov-Apr (winter). The sign of an EOF is arbitrary, so the figures are also made with PC1 sign
-flipped (.v2). Writes <CASENAME>.MJO.life.cycle.<season>[.v2].png."""
+Nov-Apr (winter). mjo_EOF_cal.py orients PC2 so the phases follow the eastward propagation;
+as in the NCL version, the figures are also made with PC1 sign flipped (.v2). Writes <CASENAME>.MJO.life.cycle.<season>[.v2].png."""
 import numpy as np
 import xarray as xr
 import cartopy.crs as ccrs
@@ -14,6 +14,8 @@ from mjo_EOF_cal import pc_file
 
 LAT_S, LAT_N = -20., 20.
 NPHASE = 8
+# NCL mjo_life_cycle.ncl levels: -40..40 by 5 with no 0 line, so -5..5 is a single white band
+LEVELS = np.concatenate([np.arange(-40, -4, 5), np.arange(5, 41, 5)])
 SEASONS = {"summer": ((5, 6, 7, 8, 9, 10), "May to Oct"), "winter": ((11, 12, 1, 2, 3, 4), "Nov to Apr")}
 
 
@@ -40,7 +42,8 @@ def main():
         ang = np.degrees(np.arctan2(pc2, sign * pc1))
         ang = np.where(ang < 0, ang + 360., ang)
         for season, (months, label) in SEASONS.items():
-            fig = P.plt.figure(figsize=(8, 12))
+            fig = P.plt.figure(figsize=(9, 9))
+            fig.subplots_adjust(hspace=0.12)
             ndays = []
             for n in range(NPHASE):
                 lo, hi = 45. * n, 45. * (n + 1)
@@ -51,8 +54,9 @@ def main():
                 if nt.any():
                     xa, ua, va = (np.nanmean(a[nt], axis=0) for a in (x, u, v))
                     data, clon = P.cyclic(xa, lon)
-                    cf = ax.contourf(clon, lat, data, levels=np.arange(-40, 41, 5), extend="both",
-                                     cmap=P.CMAP_VIBLGRWHYEORRE, transform=ccrs.PlateCarree())
+                    cf = ax.contourf(clon, lat, data, levels=LEVELS, extend="both", cmap=P.CMAP_VIBLGRWHYEORRE,
+                                     norm=P.mcolors.BoundaryNorm(LEVELS, 256, extend="both"),
+                                     transform=ccrs.PlateCarree())
                     # thin the vectors to about every 4 deg (NCL vcMinDistanceF)
                     dlat = max(1, int(round(4.0 / abs(lat[1] - lat[0]))))
                     dlon = max(1, int(round(4.0 / abs(lon[1] - lon[0]))))
@@ -64,9 +68,11 @@ def main():
                 if n < NPHASE - 1:
                     ax.set_xticklabels([])
             if any(ndays):
-                ax.quiverkey(q, 0.93, -0.45, 2.0, "2 m/s", labelpos="E", fontproperties={"size": 7})
-                fig.colorbar(cf, ax=fig.axes, orientation="horizontal", fraction=0.025, pad=0.04, aspect=50)
-            fig.suptitle(f"{yr1}-{yr2}: {label}\nAnomalous: OLR, U850, V850", y=0.93)
+                ax.quiverkey(q, 0.86, 0.905, 2.0, "2 m/s", labelpos="E", coordinates="figure",
+                             fontproperties={"size": 7})
+                fig.colorbar(cf, ax=fig.axes, orientation="horizontal", fraction=0.025, pad=0.04, aspect=50,
+                             ticks=LEVELS)
+            fig.suptitle(f"{yr1}-{yr2}: {label}\nAnomalous: OLR, U850, V850", y=0.96)
             P.save(fig, f"{casename}.MJO.life.cycle.{season}{tail}")
 
 

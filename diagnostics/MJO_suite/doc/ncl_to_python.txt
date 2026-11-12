@@ -40,8 +40,11 @@ Intentional differences from the NCL version
     filter and EOFs.
   - Intermediate netCDF files go to $WORK_DIR/model/netCDF/ (was $WORK_DIR/model/), so the
     framework can clean them up.
-  - EOF sign: fixed so each EOF sums to a positive value (NCL's sign came from LAPACK). The
-    life-cycle figures are still made for both PC1 signs (.v2), as before.
+  - EOF sign: fixed so each EOF sums to a positive value (NCL's sign came from LAPACK). For the
+    combined EOF (mjo_EOF_cal.py), EOF2/PC2 is then oriented so that PC1 leads PC2 by ~10 days,
+    so the phase angle atan2(PC2, PC1) increases with time and life-cycle phases 1-8 follow the
+    eastward propagation. NCL got this order only when the LAPACK signs happened to fall that
+    way. The life-cycle figures are still also made with PC1 sign flipped (.v2), as before.
   - Daily climatology for real-calendar data: Feb 29 is averaged with Feb 28. NCL forced a
     noleap calendar on all data, which shifts dates after each leap day.
   - mjo_xcor_lag: Fisher-z mean over the segments actually used. NCL divided by the number of

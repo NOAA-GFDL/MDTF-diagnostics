@@ -29,7 +29,7 @@ Steps for users continuing work on an existing POD branch
 #. Continue working on your POD branch
 #. Commit the changes in your POD branch
 #. Push the changes to the copy of the POD branch in your remote fork (:ref:`ref-push`)
-#. Submit a pull request (PR) to NOAA-GFDL/main branch when your code is ready for review (:ref:`ref-pull-request`)
+#. Submit a pull request (PR) to NOAA-GFDL/develop branch when your code is ready for review (:ref:`ref-pull-request`)
 
 .. _ref-fork-code:
 
@@ -75,7 +75,7 @@ Working on a brand new POD
 
 Developers can either clone the MDTF-diagnostics repo to their computer, or manage the MDTF package using the GitHub
 webpage interface.
-Whichever method you choose, remember to create your [POD branch name] branch from the main branch, not the main branch.
+Whichever method you choose, remember to create your [POD branch name] branch from the develop branch, not the main branch.
 Since developers commonly work on their own machines, this manual provides command line instructions.
 
 1. Check out a branch for your POD

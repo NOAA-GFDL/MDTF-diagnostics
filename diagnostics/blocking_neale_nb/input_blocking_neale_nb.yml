@@ -1,0 +1,55 @@
+# Example MDTF runtime config for blocking_neale_nb: a short (2-year) test of the MDTF v4
+# timeslice case (CESM3 beta) against the shipped comparison data.
+#   MDTF framework: ./mdtf -f diagnostics/blocking_neale_nb/input_blocking_neale_nb.yml
+#   Headless:       <env>/bin/python -m src.standalone_html run \
+#                       diagnostics/blocking_neale_nb/blocking_main.ipynb \
+#                       --config diagnostics/blocking_neale_nb/input_blocking_neale_nb.yml
+#   (both from the top MDTF-diagnostics directory)
+# The paths below are examples on NCAR's GLADE file system: change DATA_CATALOG,
+# OBS_DATA_ROOT, WORK_DIR, conda_root and conda_env_root for your system.
+# For the full 20-year period set enddate to "00201231000000".
+#
+# List of POD(s) to run (used by the MDTF framework)
+pod_list:
+   - "blocking_neale_nb"
+
+# Case list entries (must be unique IDs for each simulation)
+# The MDTF framework only finds catalog files whose path contains the case name
+case_list:
+  "mdtf_timeslice_v4.ne30L58" :
+    label: "cesm3-beta"    # optional: name shown in the figures (default: the case name)
+    model: "CESM"
+    convention: "CESM"
+    startdate: "00010101000000"
+    enddate:   "00021231000000"
+
+### Data location settings ###
+# Required: full or relative path to ESM-intake catalog header file
+DATA_CATALOG: "/glade/campaign/cgd/amp/bundy/mdtf/cesm_mdtfv4_timeslice_public/mdtf_timeslice_v4.ne30L58/esm_catalog_CESM_timeslice_mdtfv4_ne30.v43.20261102.json"
+# Optional: Parent directory containing observational data used by individual PODs.
+OBS_DATA_ROOT: "/glade/work/bundy/mdtf/inputdata/obs_data"
+# Required: Working directory location. The POD output goes in WORK_DIR/blocking_neale_nb
+WORK_DIR: "/glade/work/bundy/mdtf/outdir/blocking_nb"
+# Optional: Location to write final output if you don't want it in the WORK_DIR
+OUTPUT_DIR: ""
+
+### Environment Settings (used by the MDTF framework) ###
+conda_root: "/glade/work/bundy/miniconda2/"
+conda_env_root: "/glade/work/bundy/miniconda2/envs.MDTFv4.3.20260924/"
+micromamba_exe: ""
+
+### Data type settings ###
+large_file: False
+
+### Output Settings ###
+# Set to true to have PODs save postscript figures in addition to bitmaps.
+save_ps: False
+save_pp_data: True
+translate_data: True
+make_variab_tar: True    # also write <WORK_DIR>/MDTF_output.tar, as the framework does
+overwrite: True
+make_multicase_figure_html: False
+### Developer settings ###
+run_pp: True
+user_pp_scripts:
+  - ""

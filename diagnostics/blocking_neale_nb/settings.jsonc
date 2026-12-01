@@ -18,8 +18,8 @@
       // Hemisphere: only nhem is implemented
       "MDTF_BLOCKING_HEMISPHERE"  : "nhem",
       // Obs and model ensembles to compare with the MDTF case(s): ERA5, MERRA (obs);
-      // timeslice3 (MDTF v3 timeslice CESM run, 1995-2014) and CESM2 (large ensemble)
-      // (model ensembles). Their blocking frequencies are shipped as digested data in
+      // timeslice3 (MDTF v3 timeslice CESM2 run, 1995-2014; shown as "MDTFv3 Timeslice
+      // (CESM2)") and CESM2 (large ensemble) (model ensembles). Their blocking frequencies are shipped as digested data in
       // the POD's obs data ($OBS_DATA) for the members and years below, so their raw
       // data are not read. Other choices need raw daily Z500 through
       // MDTF_BLOCKING_RAW_CATALOG; also known, but untested with this version: ERAI,
@@ -42,8 +42,10 @@
       // $OBS_DATA are read after this directory and are never written to.
       "MDTF_BLOCKING_CACHE_DIR"   : "",
       // ESM-intake catalog of the raw daily Z500 of the comparison datasets, used only
-      // for results not in the cache or $OBS_DATA (made by blocking_utils.make_raw_catalog;
-      // NCAR GLADE only). Blank: none, so only the shipped choices work.
+      // for results not in the cache or $OBS_DATA (made by blocking_utils.make_raw_catalog).
+      // Blank: $OBS_DATA/raw-data/blocking_neale_nb_raw_z500.json, shipped with the obs
+      // data, if present. Its paths are on NCAR GLADE, so it works unmodified only there;
+      // see the README.txt beside it for the data sources.
       "MDTF_BLOCKING_RAW_CATALOG" : ""
     },
 

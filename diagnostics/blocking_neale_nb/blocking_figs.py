@@ -32,6 +32,17 @@ import time
 
 
 
+def ens_label(block_meta, ens_name):
+    """Name shown in figures for a dataset: its 'Label' in block_meta (e.g. a case's
+    label from the runtime config, or a comparison dataset's label in RAW_DATA),
+    else the dataset name itself."""
+    if 'Label' in getattr(block_meta, 'columns', []):
+        label = block_meta.loc[ens_name]['Label']
+        if isinstance(label, str) and label.strip():
+            return label.strip()
+    return ens_name
+
+
 def block_plot_1d (block_meta,ens_block_1d,bseason,pshade='1',fig_out=False,dir_fig='',fig_name=None):
 
     fname = '-> block_plot_1d -> '
@@ -120,7 +131,7 @@ def block_plot_1d (block_meta,ens_block_1d,bseason,pshade='1',fig_out=False,dir_
   
         # Plot line and fill between min/max within ensemble
         yrs = str(block_meta.loc[ens_name]['Start Year'])[:4] + '-' + str(block_meta.loc[ens_name]['End Year'])[:4]
-        plabel = ens_name + ' ' + yrs + ('' if ens_nruns==1 else ' ('+str(ens_nruns)+' members)')
+        plabel = ens_label(block_meta, ens_name) + ' ' + yrs + ('' if ens_nruns==1 else ' ('+str(ens_nruns)+' members)')
      
         ax.plot(da_iens_ave.lon, da_iens_ave,lw=4,color=ens_col,linestyle=ens_dash,label=plabel)   
 
@@ -227,7 +238,8 @@ def block_plot_2d(block_meta,ens_block_2d,block_season,fig_out=True,dir_fig='',e
 
     figsize = (8*ncols,8*nrows)
     
-    fig, ax0 = mp.subplots(nrows,ncols,subplot_kw={'projection': projection}, figsize=figsize,constrained_layout=True)
+    fig, ax0 = mp.subplots(nrows,ncols,subplot_kw={'projection': projection}, figsize=figsize,constrained_layout=True,
+                           squeeze=False)   # 2-D even with one row (ax0[:, ncols-1] below)
 
     
 
@@ -326,7 +338,7 @@ def block_plot_2d(block_meta,ens_block_2d,block_season,fig_out=True,dir_fig='',e
             lon_c = np.linspace(-180., 180., 361)
             ax.plot(lon_c, np.full_like(lon_c, 60.), transform=ccrs.PlateCarree(), color='k', ls='--', lw=1.2)
             
-            ax.set_title(ens_name, fontsize=text_size)
+            ax.set_title(ens_label(block_meta, ens_name), fontsize=text_size)
 
         if iens>nens-1: # Inactivate plots
             fig.delaxes(ax)
@@ -449,7 +461,7 @@ def block_plot_anncycle(block_meta, ens_block_ac, ens_list, fig_title='', fig_ou
         ax.set_yticklabels(month_lab, fontsize=12)
         yrs = str(block_meta.loc[ens_name]['Start Year'])[:4] + '-' + str(block_meta.loc[ens_name]['End Year'])[:4]
         mem_txt = '' if nmem == 1 else f', {nmem} members'
-        ax.set_title(f'{ens_name} ({yrs}{mem_txt})', fontsize=16)
+        ax.set_title(f'{ens_label(block_meta, ens_name)} ({yrs}{mem_txt})', fontsize=16)
 
     fig.suptitle(fig_title or 'Blocking frequency annual cycle', fontsize=16)
     fig.text(0.5, -0.01, 'Blocking frequency (%): contours every 5%, shaded 10-20% and above 20%',

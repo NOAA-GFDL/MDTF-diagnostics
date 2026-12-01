@@ -62,15 +62,22 @@ netCDF files named as in `Blocking frequency files`_ below):
 
 - Observations: ERA5 and MERRA, 1979-1999
 - Model ensembles: CESM2 Large Ensemble, 5 members, 1979-1999; and
-  ``timeslice3``, the MDTF v3 timeslice CESM run, 1995-2014 (one member)
+  ``timeslice3``, the MDTF v3 timeslice CESM2 run, 1995-2014 (one member;
+  shown as "MDTFv3 Timeslice (CESM2)" in the figures). It is available
+  through `Globus <https://app.globus.org/file-manager?origin_id=200c3a02-0c49-4e3c-ad24-4a24db9b1c2d&origin_path=%2F>`__.
 
 These are the defaults of ``MDTF_BLOCKING_ENSEMBLES``,
 ``MDTF_BLOCKING_ENS_MEMBERS`` and the reference years. A different choice
 (other years, members, seasons or datasets) is computed from the raw daily
 Z500, read through an ESM-intake catalog given by
-``MDTF_BLOCKING_RAW_CATALOG``. The raw data are on NCAR's GLADE file system.
-Their locations are in one table, ``RAW_DATA`` in ``blocking_utils.py``, which
-is used only to build that catalog:
+``MDTF_BLOCKING_RAW_CATALOG``. If that is blank, the POD uses the catalog
+shipped with the obs data,
+``<OBS_DATA_ROOT>/blocking_neale_nb/raw-data/blocking_neale_nb_raw_z500.json``.
+The raw data themselves are not shipped (734 GB). They are on NCAR's GLADE file
+system, so the shipped catalog works without modification only there; the
+``README.txt`` beside it says where each dataset comes from and how to point
+the catalog at copies elsewhere. The GLADE locations are in one table,
+``RAW_DATA`` in ``blocking_utils.py``, which is used only to build the catalog:
 
 ``python blocking_utils.py --make-raw-catalog <catalog.json> [names...]``
 
@@ -126,7 +133,8 @@ Variable                        Default                 Meaning
                                                         Blank: this run's ``model/netCDF``
 ``MDTF_BLOCKING_RAW_CATALOG``   ``""``                  ESM-intake catalog of the raw comparison
                                                         data, for results not in the cache or
-                                                        ``$OBS_DATA``. Blank: shipped data only
+                                                        ``$OBS_DATA``. Blank: the catalog in
+                                                        ``$OBS_DATA/raw-data`` (GLADE paths)
 ==============================  ======================  ==============================================
 
 The defaults select the shipped comparison data:
@@ -145,8 +153,12 @@ The annual-cycle figures do not depend on it.
 Run settings (``input_*.yml``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The usual MDTF runtime configuration: ``case_list`` (case name, convention,
-``startdate``, ``enddate``), ``DATA_CATALOG``, ``OBS_DATA_ROOT``,
+An example is ``input_blocking_neale_nb.yml`` in the POD directory: a 2-year
+test of the MDTF v4 timeslice case, with paths on NCAR GLADE to change for
+other systems. It is the usual MDTF runtime configuration: ``case_list`` (case name, convention,
+``startdate``, ``enddate``, and optionally ``label``, the name shown in the
+figures, e.g. ``label: "cesm3-beta"``; default: the case name; stand-alone
+runs only, the framework does not pass it to the POD), ``DATA_CATALOG``, ``OBS_DATA_ROOT``,
 ``WORK_DIR``, ``OUTPUT_DIR``, ``conda_root``, ``conda_env_root``,
 ``make_variab_tar``, ``overwrite``, etc. For a stand-alone run the case data
 are read from ``DATA_CATALOG`` with intake-esm, using the same query as the
@@ -253,9 +265,9 @@ needs the same result reads the file instead of recomputing it:
 Making the digested data
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-The shipped files are the notebook's own results. On GLADE, build the raw-data
-catalog (above), then run the notebook with ``MDTF_BLOCKING_RAW_CATALOG`` set to
-it, ``MDTF_BLOCKING_CACHE_DIR`` set to the new obs data directory and
+The shipped files are the notebook's own results. On GLADE, run the notebook
+with the raw-data catalog (the shipped one, or one rebuilt as above),
+``MDTF_BLOCKING_CACHE_DIR`` set to the new obs data directory and
 ``MDTF_BLOCKING_RECOMPUTE = "ERA5,MERRA,timeslice3,CESM2"``, once for each
 season (DJF, MAM, JJA, SON, ANN; the annual cycle is written every time), then
 copy the ``block_*`` files for those datasets to
@@ -390,8 +402,9 @@ Figures
   seasonal blocking frequency, one panel per dataset.
 
 The figures below are from the example run linked at the top: the MDTF v4
-timeslice case (``mdtf_timeslice_v4.ne30L58``, model years 0001-0020, DJF)
-against ERA5, MERRA, timeslice3 and CESM2.
+timeslice case (``mdtf_timeslice_v4.ne30L58``, labelled cesm3-beta, model
+years 0001-0020, DJF) against ERA5, MERRA, MDTFv3 Timeslice (CESM2) and the
+CESM2 Large Ensemble.
 
 .. figure:: block_1d_freq_DJF.png
    :align: left
@@ -405,11 +418,11 @@ against ERA5, MERRA, timeslice3 and CESM2.
 
    Annual cycle of blocking frequency, observations.
 
-.. figure:: block_freq_anncycle.timeslice4.png
+.. figure:: block_freq_anncycle.cesm3-beta.png
    :align: left
    :width: 75 %
 
-   Annual cycle of blocking frequency, MDTF v4 timeslice case.
+   Annual cycle of blocking frequency, MDTF v4 timeslice case (cesm3-beta).
 
 .. figure:: block_2d_freq_DJF.png
    :align: left

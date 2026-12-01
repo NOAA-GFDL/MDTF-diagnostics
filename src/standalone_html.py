@@ -751,7 +751,9 @@ def run_notebook(notebook: str, config: str, settings: str = None,
     env[OUTPUT_DIR_ENV] = run.work_dir
     env[DEFER_TAR_ENV] = "1"
     stem = os.path.splitext(os.path.basename(notebook))[0]
-    cmd = ['jupyter', 'nbconvert', '--to', 'html', '--execute', notebook,
+    # run nbconvert with this python, so it comes from the same env as the
+    # runner whatever is first on $PATH
+    cmd = [sys.executable, '-m', 'nbconvert', '--to', 'html', '--execute', notebook,
            '--ExecutePreprocessor.timeout=-1',
            '--output-dir', run.pod_work_dir, '--output', stem + '_ipynb']
     if kernel:

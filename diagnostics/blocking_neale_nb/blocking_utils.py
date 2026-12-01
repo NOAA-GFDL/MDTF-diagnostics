@@ -65,10 +65,11 @@ RAW_DATA = {
                   files='/glade/work/rneale/data/MERRA/Z500.day.mean.nc'),
     'ERAI':  dict(type='obs', tested=False,
                   files='/glade/work/rneale/data/ERAI/Z500.day.mean.nc'),
-    # MDTF v3 timeslice CESM run (1995-2014), public archive; a one-member model ensemble
-    'timeslice3': dict(type='model', tested=True,
+    # MDTF v3 timeslice CESM2 run (1995-2014), public archive; a one-member model ensemble.
+    # label: name shown in figures (default: the dataset name)
+    'timeslice3': dict(type='model', tested=True, label='MDTFv3 Timeslice (CESM2)',
                   files='/glade/campaign/cgd/amp/bundy/mdtf/cesm_mdtfv3_timeslice_public/atm/day/cesm_mdtfv3_timeslice.Z500.day.nc'),
-    'CESM2': dict(type='model', tested=True,
+    'CESM2': dict(type='model', tested=True, label='CESM2-LE',
                   files='/glade/campaign/cgd/cesm/CESM2-LE/atm/proc/tseries/day_1/Z500/{run}.cam.h1.Z500.*.nc'),
     'CESM1': dict(type='model', tested=False,
                   files='/glade/campaign/cesm/collections/cesmLE/CESM-CAM5-BGC-LE/atm/proc/tseries/daily/Z500/{run}.cam.h1.Z500.*.nc'),
@@ -110,9 +111,10 @@ def find_ens_info(ens_names,mem_num,ystart,yend,raw_catalog=None):
             run_names = sim_names.get_ens_set_names(ens_name,mem_num[iens])
         else:
             run_names = [ens_name]
-        all_ens_info[ens_name] = [info['type'],mem_num[iens],ystart[iens],yend[iens],run_names,raw_catalog]
+        all_ens_info[ens_name] = [info['type'],mem_num[iens],ystart[iens],yend[iens],run_names,raw_catalog,
+                                  info.get('label', ens_name)]
 
-    df_info = pd.DataFrame.from_dict(all_ens_info, orient='index',columns=['Ensemble Type','Ensemble Size','Start Year','End Year','Run Name','Run File'])
+    df_info = pd.DataFrame.from_dict(all_ens_info, orient='index',columns=['Ensemble Type','Ensemble Size','Start Year','End Year','Run Name','Run File','Label'])
     return df_info
 
 

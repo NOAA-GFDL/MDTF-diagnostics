@@ -60,7 +60,7 @@ instructions below, and help understand how a POD is expected to write output.
 
 - Develop your POD using the latest stable version of the framework. When you are ready to submit your POD for review
   sync your development branch with the main branch following the
-  :ref:`instructions for updating branches <ref-update-main>`
+  :ref:`instructions for updating branches <ref-update-develop>`
   in the Git-based development :ref:`workflow documentation <ref-git-intro>`.
 
 Implementation of ESM-intake APIs to read data catalogs

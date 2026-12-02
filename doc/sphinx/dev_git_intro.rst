@@ -156,7 +156,7 @@ To submit a PR :
 .. _ref-update-develop:
 
 Updating your remote and local develop branches
---------------------------------------------
+-----------------------------------------------
 
 Method 1: Web interface+command line
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -202,7 +202,7 @@ and is described in the GitHub discussion post
 
 .. _ref-merge:
 Updating your POD branch by merging in changes from the develop branch
--------------------------------------------------------------------
+----------------------------------------------------------------------
 
 1. Create a backup copy of your repo on your machine.
 

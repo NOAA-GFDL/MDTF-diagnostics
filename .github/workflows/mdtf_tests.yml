@@ -78,6 +78,7 @@ jobs:
         echo "CONDA_ENV_DIR=$(echo /home/runner/micromamba/envs)" >> $GITHUB_ENV
     - name: Install Conda Environments
       run: |
+        set -e
         echo "Installing Conda Environments"
         echo "conda root ${CONDA_ROOT}"
         echo "env dir ${CONDA_ENV_DIR}"

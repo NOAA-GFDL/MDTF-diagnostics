@@ -73,7 +73,7 @@ It contains the following subdirectories:
 - ``user_scripts/``: directory for POD developers to place custom preprocessing scripts
 
 For advanced users interested in keeping more up-to-date on project development and contributing feedback,
-the ``main`` branch of the GitHub repo contains features that haven’t yet been incorporated into an official release,
+the ``develop`` branch of the GitHub repo contains features that haven’t yet been incorporated into an official release,
 which are less stable or thoroughly tested.
 
 .. _ref-conda-install:

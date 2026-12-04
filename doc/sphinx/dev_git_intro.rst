@@ -23,7 +23,7 @@ Steps for users continuing work on an existing POD branch
 #. Pull in updates from the develop branch in your remote fork into the develop branch in your local repo
    (:ref:`ref-update-develop`)
 #. Sync your POD branch in your local repository with the local develop branch using an interactive rebase
-   (:ref:`ref-rebase`) or merge (:ref:`ref-merge`). Be sure to make a backup copy of of your local *MDTF-diagnostics*
+   or merge (:ref:`ref-merge`). Be sure to make a backup copy of of your local *MDTF-diagnostics*
    repo first, and test your branch after rebasing/merging as described in the linked instructions before proceeding
    to the next step.
 #. Continue working on your POD branch

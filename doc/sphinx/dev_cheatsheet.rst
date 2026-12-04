@@ -74,7 +74,7 @@ Notes:
         for a field on the 250-hPa p level).
    
    - If your variable is not in the necessary fieldlist file(s), add them to the file(s), or open an issue on GitHub
-     requesting that the framework team add them. Once the files are updated, merge the changes from the main branch
+     requesting that the framework team add them. Once the files are updated, merge the changes from the develop branch
      into your POD branch.
    - Note that the variable name and the standard name must be unique fieldlist entries
 

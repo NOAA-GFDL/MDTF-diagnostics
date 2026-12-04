@@ -14,7 +14,7 @@ on:
       - develop
 defaults:
   run:
-    shell: bash -l {0}
+    shell: bash -leo pipefail {0}
 jobs:
   build:
     runs-on: ${{matrix.os}}
@@ -78,7 +78,6 @@ jobs:
         echo "CONDA_ENV_DIR=$(echo /home/runner/micromamba/envs)" >> $GITHUB_ENV
     - name: Install Conda Environments
       run: |
-        set -e
         echo "Installing Conda Environments"
         echo "conda root ${CONDA_ROOT}"
         echo "env dir ${CONDA_ENV_DIR}"

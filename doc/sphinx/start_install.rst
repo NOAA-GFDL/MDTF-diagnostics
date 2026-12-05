@@ -36,7 +36,6 @@ Instructions for end-users and new developers are then as follows:
   
   #. | :console:`% cd mdtf`, then clone your fork of the MDTF repo on your machine:
      | :console:`% git clone https://github.com/<your GitHub account name>/MDTF-diagnostics`.
-  #. Verify that you are on the main branch: :console:`% git branch`.
   #. | Check out the `latest official release <https://github.com/NOAA-GFDL/MDTF-diagnostics/releases/tag/v4.0.alpha>`__:
      | :console:`% git checkout tags/v4.0.alpha`.
   #. Proceed with the installation process described below.
@@ -51,7 +50,7 @@ Instructions for end-users and new developers are then as follows:
   
   #. | :console:`% cd mdtf`, then clone your fork of the MDTF repo on your machine:
      | :console:`% git clone https://github.com/<your GitHub account name>/MDTF-diagnostics`.
-  #. Check out the ``main`` branch: :console:`% git checkout main`.
+  #. Check out the ``develop`` branch: :console:`% git checkout develop`.
   #. Proceed with the installation process described below.
   #. | Check out a new branch for your POD:
      | :console:`% git checkout -b <POD branch name>`.
@@ -74,7 +73,7 @@ It contains the following subdirectories:
 - ``user_scripts/``: directory for POD developers to place custom preprocessing scripts
 
 For advanced users interested in keeping more up-to-date on project development and contributing feedback,
-the ``main`` branch of the GitHub repo contains features that haven’t yet been incorporated into an official release,
+the ``develop`` branch of the GitHub repo contains features that haven’t yet been incorporated into an official release,
 which are less stable or thoroughly tested.
 
 .. _ref-conda-install:

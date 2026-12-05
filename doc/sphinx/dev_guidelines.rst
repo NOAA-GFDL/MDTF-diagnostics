@@ -52,15 +52,15 @@ instructions below, and help understand how a POD is expected to write output.
   The framework will provide these as *environment variables* that you can access by reading the `case_info.yml` written
   to the `WORK_DIR` (e.g., `MDTF_output/[pod_name]/case_info.yml`) as demonstrated in
   `diagnostics/example_multicase/example_multicase.py
-  <https://github.com/NOAA-GFDL/MDTF-diagnostics/blob/main/diagnostics/example_multicase/example_multicase.py>`__.
+  <https://github.com/NOAA-GFDL/MDTF-diagnostics/blob/develop/diagnostics/example_multicase/example_multicase.py>`__.
   *DO NOT* hard code these paths/filenames/variable naming convention, etc...,
   into your scripts. See the :ref: `complete list <ref-envvars>` of environment variables supplied by the framework.
 
 - Your scripts should not access the internet or other networked resources.
 
 - Develop your POD using the latest stable version of the framework. When you are ready to submit your POD for review
-  sync your development branch with the main branch following the
-  :ref:`instructions for updating branches <ref-update-main>`
+  sync your development branch with the develop branch following the
+  :ref:`instructions for updating branches <ref-update-develop>`
   in the Git-based development :ref:`workflow documentation <ref-git-intro>`.
 
 Implementation of ESM-intake APIs to read data catalogs

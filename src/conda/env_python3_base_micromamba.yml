@@ -39,9 +39,10 @@ dependencies:
 - gfortran=11.3.0
 - pip=23.3.1
 - pip:
+    - numpy==1.26.4
+    - matplotlib==3.8.2
     - cmocean
     - regionmask
-    - falwa==2.0.0
     - momgrid==1.9.0
     - git+https://github.com/jkrasting/doralite
     - git+https://github.com/ajdawson/gridfill

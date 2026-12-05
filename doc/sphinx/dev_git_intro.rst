@@ -8,7 +8,7 @@ Steps for brand new users:
 #. Fork the MDTF-diagnostics branch to your GitHub account (:ref:`ref-fork-code`)
 #. Clone (:ref:`ref-clone`) your fork of the MDTF-diagnostics repository (repo) to your local machine
    (if you are not using the web interface for development)
-#. Check out a new branch from the local main branch (:ref:`ref-new-pod`)
+#. Check out a new branch from the local develop branch (:ref:`ref-new-pod`)
 #. Start coding
 #. Commit the changes in your POD branch (:ref:`ref-new-pod`)
 #. Push the changes to the copy of the POD branch on your remote fork (:ref:`ref-new-pod`)
@@ -19,17 +19,17 @@ Steps for users continuing work on an existing POD branch
 ---------------------------------------------------------
 
 #. Create a backup copy of the MDTF-Diagnostics repo on your local machine
-#. Pull in updates from the NOAA-GFDL/main branch to the main branch in your remote repo (:ref:`ref-update-main`)
-#. Pull in updates from the main branch in your remote fork into the main branch in your local repo
-   (:ref:`ref-update-main`)
-#. Sync your POD branch in your local repository with the local main branch using an interactive rebase
-   (:ref:`ref-rebase`) or merge (:ref:`ref-merge`). Be sure to make a backup copy of of your local *MDTF-diagnostics*
+#. Pull in updates from the NOAA-GFDL/develop branch to the develop branch in your remote repo (:ref:`ref-update-develop`)
+#. Pull in updates from the develop branch in your remote fork into the develop branch in your local repo
+   (:ref:`ref-update-develop`)
+#. Sync your POD branch in your local repository with the local develop branch using an interactive rebase
+   or merge (:ref:`ref-merge`). Be sure to make a backup copy of of your local *MDTF-diagnostics*
    repo first, and test your branch after rebasing/merging as described in the linked instructions before proceeding
    to the next step.
 #. Continue working on your POD branch
 #. Commit the changes in your POD branch
 #. Push the changes to the copy of the POD branch in your remote fork (:ref:`ref-push`)
-#. Submit a pull request (PR) to NOAA-GFDL/main branch when your code is ready for review (:ref:`ref-pull-request`)
+#. Submit a pull request (PR) to NOAA-GFDL/develop branch when your code is ready for review (:ref:`ref-pull-request`)
 
 .. _ref-fork-code:
 
@@ -75,7 +75,7 @@ Working on a brand new POD
 
 Developers can either clone the MDTF-diagnostics repo to their computer, or manage the MDTF package using the GitHub
 webpage interface.
-Whichever method you choose, remember to create your [POD branch name] branch from the main branch, not the main branch.
+Whichever method you choose, remember to create your [POD branch name] branch from the develop branch, not the main branch.
 Since developers commonly work on their own machines, this manual provides command line instructions.
 
 1. Check out a branch for your POD
@@ -131,8 +131,9 @@ To submit a PR :
 
 #. Click the *Contribute* link on the main page of your MDTF-diagnostics fork and click the *Open Pull Request* button
 
-#. Verify that your fork is set as the **base** repository, and *main* is set as the **base branch**,
-   that *NOAA-GFDL* is set as the **head repository**, and *main* is set as the **head** branch
+#. Set the PR to copy changes **from** your fork's POD branch **into** the ``develop`` branch in
+   ``NOAA-GFDL/MDTF-diagnostics``. In GitHub's selectors, the **head (source)** is your fork and POD branch, and the
+   **base (destination)** is ``NOAA-GFDL/MDTF-diagnostics`` and ``develop``.
 
 #. Click the *Create Pull Request* button, add a brief description to the PR header, and go through the checklist to
    ensure that your code meets that baseline requirements for review
@@ -153,10 +154,10 @@ To submit a PR :
 #. Scroll down to the header that states "this pull request is still a work in progress",
    and click the *ready for review* button to move the PR out of *draft* mode
 
-.. _ref-update-main:
+.. _ref-update-develop:
 
-Updating your remote and local main branches
---------------------------------------------
+Updating your remote and local develop branches
+-----------------------------------------------
 
 Method 1: Web interface+command line
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -167,31 +168,32 @@ presentation for instructions with figures.
 1. Click the *Fetch Upstream* link on the main page of your MDTF-diagnostics fork, then click the *Open Pull Request*
    button
 
-2. Verify that your fork is set as the **base** repository, and *main* is set as the **base branch**,
-   that *NOAA-GFDL* is set as the **head repository**, and *main* is set as the **head** branch
+2. Set the PR to copy changes **from** ``NOAA-GFDL/MDTF-diagnostics``'s ``develop`` branch **into** your fork's
+   ``develop`` branch. In GitHub's selectors, the **head (source)** is ``NOAA-GFDL/MDTF-diagnostics`` and
+   ``develop``, and the **base (destination)** is your fork and ``develop``.
 
 3. Create a title for your PR, add a description if you want, then click *Create pull request*
 
 4. Click **Merge pull request**
 
-Your remote main branch is now up-to-date with the NOAA-GFDL/main branch.
+Your remote develop branch is now up-to-date with the NOAA-GFDL/develop branch.
 
-5. On your machine, open a terminal and check out the main branch
+5. On your machine, open a terminal and check out the develop branch
 ::
 
-   git checkout main
+   git checkout develop
 
-6. Fetch the updates to the main branch from your remote fork
+6. Fetch the updates to the develop branch from your remote fork
 ::
 
    git fetch
 
-7. Pull in the updates from the remote main branch.
+7. Pull in the updates from the remote develop branch.
 ::
 
    git pull
 
-Your local main branch is now up-to-date with the NOAA-GFDL/main branch.
+Your local develop branch is now up-to-date with the NOAA-GFDL/develop branch.
 
 Method 2: Command line only
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -201,19 +203,19 @@ and is described in the GitHub discussion post
 `Working with multiple remote repositories in your git config file <https://github.com/NOAA-GFDL/MDTF-diagnostics/discussions/96>`__.
 
 .. _ref-merge:
-Updating your POD branch by merging in changes from the main branch
--------------------------------------------------------------------
+Updating your POD branch by merging in changes from the develop branch
+----------------------------------------------------------------------
 
 1. Create a backup copy of your repo on your machine.
 
-2. Update the local and remote main branches on your fork as described in :ref:`ref-update-main`.
+2. Update the local and remote develop branches on your fork as described in :ref:`ref-update-develop`.
 
-3. Check out your POD branch, and merge the main branch into your POD branch
+3. Check out your POD branch, and merge the develop branch into your POD branch
 
 ::
 
    git checkout [POD branch name]
-   git merge main
+   git merge develop
 
 4. Resolve any conflicts that occur from the merge
 

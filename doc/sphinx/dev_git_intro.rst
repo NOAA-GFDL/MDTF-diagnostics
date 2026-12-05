@@ -131,8 +131,9 @@ To submit a PR :
 
 #. Click the *Contribute* link on the main page of your MDTF-diagnostics fork and click the *Open Pull Request* button
 
-#. Verify that your fork is set as the **head** repository, and your POD branch is set as the **compare branch**,
-   that *NOAA-GFDL* is set as the **base repository**, and *develop* is set as the **base** branch
+#. Set the PR to copy changes **from** your fork's POD branch **into** the ``develop`` branch in
+   ``NOAA-GFDL/MDTF-diagnostics``. In GitHub's selectors, the **head (source)** is your fork and POD branch, and the
+   **base (destination)** is ``NOAA-GFDL/MDTF-diagnostics`` and ``develop``.
 
 #. Click the *Create Pull Request* button, add a brief description to the PR header, and go through the checklist to
    ensure that your code meets that baseline requirements for review
@@ -167,8 +168,9 @@ presentation for instructions with figures.
 1. Click the *Fetch Upstream* link on the main page of your MDTF-diagnostics fork, then click the *Open Pull Request*
    button
 
-2. Verify that your fork is set as the **base** repository, and *develop* is set as the **base branch**,
-   that *NOAA-GFDL* is set as the **head repository**, and *develop* is set as the **head** branch
+2. Set the PR to copy changes **from** ``NOAA-GFDL/MDTF-diagnostics``'s ``develop`` branch **into** your fork's
+   ``develop`` branch. In GitHub's selectors, the **head (source)** is ``NOAA-GFDL/MDTF-diagnostics`` and
+   ``develop``, and the **base (destination)** is your fork and ``develop``.
 
 3. Create a title for your PR, add a description if you want, then click *Create pull request*
 

@@ -4,6 +4,7 @@ PODs' code.
 
 import os
 import io
+import json
 import abc
 import dataclasses
 from distutils.spawn import find_executable
@@ -400,16 +401,42 @@ class SubprocessRuntimePODWrapper:
         self.tear_down()
         raise exc  # include in production, or just for debugging?
 
+    @staticmethod
+    def _notebook_language(path: str) -> str:
+        """Language of a notebook's saved kernel (lower case), from its metadata.
+        Notebooks without one are taken to be Python (nbconvert's default kernel).
+        """
+        try:
+            with io.open(path, 'r', encoding='utf-8') as f:
+                meta = json.load(f).get('metadata', {})
+        except (OSError, ValueError):
+            return 'python'
+        lang = (meta.get('kernelspec', {}).get('language')
+                or meta.get('language_info', {}).get('name') or 'python')
+        return str(lang).lower()
+
     def run_commands(self):
         """Produces the shell command(s) to run the POD.
         """
         if self.pod.program == 'jupyter':
-            output_name = os.path.basename(self.pod.driver).rstrip(".ipynb")+"_ipynb"
+            output_name = os.path.splitext(os.path.basename(self.pod.driver))[0] + "_ipynb"
             # I am really not a fan of this, but nbconvert does not have good output functions.
             # This means that I need to copy over the notebook and run it from the wkdir
             driver_copy = os.path.join(self.pod.pod_env_vars['WORK_DIR'], os.path.basename(self.pod.driver))
             shutil.copy(self.pod.driver, driver_copy)
-            return [f"/usr/bin/env {self.pod.program} nbconvert --to html" +\
+            if self._notebook_language(self.pod.driver) != 'python':
+                return [f"/usr/bin/env {self.pod.program} nbconvert --to html" +\
+                        f" --output-dir {self.pod.pod_env_vars['WORK_DIR']} --output {output_name} --execute {driver_copy}"]
+            # Python notebooks: run them in the POD's (activated) conda env, whatever kernel
+            # is saved in the notebook. The saved kernel name is whatever the last person to
+            # save the notebook used, and kernels registered in the user's
+            # ~/.local/share/jupyter are found before the env's own, so either could start
+            # the notebook in a different env. Use the "python3" kernel, and put the
+            # activated env's kernels first on JUPYTER_PATH so its "python3" is the one found.
+            return ['if [ -n "$CONDA_PREFIX" ]; then'
+                    ' export JUPYTER_PATH="$CONDA_PREFIX/share/jupyter${JUPYTER_PATH:+:$JUPYTER_PATH}"; fi',
+                    f"/usr/bin/env {self.pod.program} nbconvert --to html" +
+                    " --ExecutePreprocessor.kernel_name=python3" +
                     f" --output-dir {self.pod.pod_env_vars['WORK_DIR']} --output {output_name} --execute {driver_copy}"]
         else:
             return [f"/usr/bin/env {self.pod.program} {self.pod.driver}"]

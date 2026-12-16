@@ -49,6 +49,8 @@ class DataSourceBase(util.MDTFObjectBase, util.CaseLoggerMixin):
             k: case_dict[k] for k in ("startdate", "enddate", "convention")
         })
         self.env_vars.update({"CASENAME": case_name})
+        if case_dict.get("label"):   # optional name for figures; passed to PODs in case_info.yml
+            self.env_vars.update({"label": case_dict["label"]})
         optional_case_attrs = {'realm', 'frequency'}
         for att in optional_case_attrs:
             if case_dict.get(att, None) is not None:

@@ -629,8 +629,12 @@ class DefaultDatasetParser:
 
 
     def restore_vars_backup(self, ds, drop_vars: list):
+        # Only restore variables backed up from this dataset (see parse(), which
+        # clears the backup). Restoring another dataset's copy, e.g. the time_bnds
+        # of the previous case in a multi-case run, misaligns the time axis.
         for var in drop_vars:
-            ds[var] = self.vars_backup.get(var, list())
+            if var in self.vars_backup:
+                ds[var] = self.vars_backup.pop(var)
     def normalize_standard_name(self, new_attr_d, attr_d):
         """Method for munging standard_name attribute prior to parsing.
         """
@@ -1393,6 +1397,7 @@ class DefaultDatasetParser:
             the 'ground truth' of data in *ds*.
         """
         drop_vars = ["time_bnds"]
+        self.vars_backup = dict()   # per dataset: the parser is shared by all cases
         self.normalize_pre_decode(ds, drop_vars)
         ds = xr.decode_cf(ds,
                           decode_coords=True, # parse coords attr

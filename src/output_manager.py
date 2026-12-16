@@ -6,12 +6,35 @@ import abc
 import datetime
 import glob
 import io
+import shlex
 import shutil
 import yaml
 from src import util, verify_links
 
 import logging
 _log = logging.getLogger(__name__)
+
+
+def pp_data_dirs(work_dir: str) -> list:
+    """Names of the preprocessed model data directories in *work_dir*: the
+    ``MDTF_<case>`` or ``MDTF_<case>_<startdate>_<enddate>`` directories made by
+    :meth:`~src.util.path_utils.ModelDataPathManager.setup_data_paths`. Files
+    such as ``MDTF_main.<date>.log`` are not included.
+    """
+    if not os.path.isdir(work_dir):
+        return []
+    return sorted(d for d in os.listdir(work_dir)
+                  if d.startswith('MDTF_') and os.path.isdir(os.path.join(work_dir, d)))
+
+
+def main_log_link(work_dir: str) -> str:
+    """Link to the main log (``MDTF_main*log``) for ``index.html`` in *work_dir*,
+    relative to *work_dir*: the log sits next to ``index.html``, so the link also
+    works in the tar file and wherever the output is copied or posted.
+    """
+    main_log = util.find_files(work_dir, "MDTF_main*log")
+    assert main_log and os.path.isfile(main_log[0]), f"Could not find main log file in {work_dir}"
+    return os.path.relpath(main_log[0], work_dir)
 
 
 class AbstractOutputManager(abc.ABC):
@@ -473,9 +496,7 @@ class HTMLOutputManager(AbstractOutputManager,
         template_dict['PODNAME'] = self.obj.name
         template_dict['WORK_DIR'] = self.obj.paths.POD_WORK_DIR
         template_dict['OUTPUT_DIR'] = self.obj.paths.POD_OUTPUT_DIR
-        main_log = util.find_files(self.WORK_DIR, "MDTF_main*log")
-        assert os.path.isfile(main_log[0]), f"Could not find main log file in {self.WORK_DIR}"
-        template_dict['MAIN_LOG'] = main_log[0]
+        template_dict['MAIN_LOG'] = main_log_link(self.WORK_DIR)
         if append_header:
             util.append_html_template(
                 self.html_src_file('mdtf_header.html'), dest, template_dict
@@ -510,7 +531,11 @@ class HTMLOutputManager(AbstractOutputManager,
             util.write_json(config_tup.contents, out_file, log=self.obj.log)
 
     def make_tar_file(self):
-        """Make tar file of web/bitmap output.
+        """Make tar file of the web output: html pages, figures, logs (including
+        the main log that ``index.html`` links to) and the PODs' own output files.
+        Left out: the preprocessed model data (the ``MDTF_<case>...`` directories
+        made by :meth:`~src.util.path_utils.ModelDataPathManager.setup_data_paths`)
+        and PostScript files.
         """
         out_path = self._tarball_file_path
         if not self.file_overwrite:
@@ -518,10 +543,11 @@ class HTMLOutputManager(AbstractOutputManager,
             self.obj.log.info("%s: Creating '%s'.", self.obj.full_name, out_path)
         elif os.path.exists(out_path):
             self.obj.log.info("%s: Overwriting '%s'.", self.obj.full_name, out_path)
-        tar_flags = [f"--exclude=.{s}" for s in ('netCDF', 'nc', 'ps', 'PS', 'eps')]
+        tar_flags = [f"--exclude='*.{s}'" for s in ('ps', 'PS', 'eps')]
+        tar_flags += [f"--exclude={shlex.quote('./' + d)}" for d in pp_data_dirs(self.WORK_DIR)]
         tar_flags = ' '.join(tar_flags)
         util.run_shell_command(
-            [f'tar {tar_flags} -czf {out_path} -C {self.WORK_DIR} .']
+            [f'tar {tar_flags} -czf {shlex.quote(out_path)} -C {shlex.quote(self.WORK_DIR)} .']
         )
         return out_path
 

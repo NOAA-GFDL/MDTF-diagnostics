@@ -4,6 +4,9 @@
 Reads the six daily input fields, keeps the analysis period and 40S-40N, fills missing days by
 linear interpolation in time, puts every field on the pr grid if needed, and writes
 $WORK_DIR/model/netCDF/<CASENAME>.<var>.day.nc with the variable, gw(lat) and date(time).
+
+The inputs are the framework's files ($PR_FILE, ...) or, in a stand-alone notebook run,
+datasets already opened from a catalog (main(datasets=...)).
 """
 import os
 
@@ -41,15 +44,24 @@ def time_slice(time):
     return i1, i2
 
 
-def read_var(var, i1, i2):
-    """Read one field, period i1..i2 and 40S-40N, with standard dim names (time, lat, lon)."""
-    tname, latname, lonname = U.env("time_coord", "time"), U.env("lat_coord", "lat"), U.env("lon_coord", "lon")
+def open_input(var, datasets=None):
+    """Dataset holding input field *var* and the names of its variable and (time, lat, lon)
+    coordinates: datasets[var] if given (variable named *var*, coordinates time, lat, lon),
+    otherwise the framework's file $<VAR>_FILE with the names the framework passes."""
+    if datasets is not None:
+        return datasets[var], var, ("time", "lat", "lon")
     fname = U.env(var.upper() + "_FILE")
     vname = U.env(var + "_var", var)
     if not os.path.isfile(fname):
         raise FileNotFoundError(f"MJO_suite: daily {var} input file does not exist: {fname}")
     print(f"daily_netcdf: reading {vname} from {fname}")
-    ds = xr.open_dataset(fname, use_cftime=True)
+    names = (U.env("time_coord", "time"), U.env("lat_coord", "lat"), U.env("lon_coord", "lon"))
+    return xr.open_dataset(fname, use_cftime=True), vname, names
+
+
+def read_var(var, i1, i2, datasets=None):
+    """Read one field, period i1..i2 and 40S-40N, with standard dim names (time, lat, lon)."""
+    ds, vname, (tname, latname, lonname) = open_input(var, datasets)
     da = ds[vname].rename({tname: "time", latname: "lat", lonname: "lon"})
     da = da.transpose("time", "lat", "lon").isel(time=slice(i1, i2 + 1))
     gw_full = ds["gw"].values if "gw" in ds else U.lat_weights(ds[latname].values)
@@ -75,13 +87,13 @@ def to_grid(da, lat, lon):
     return ext.interp(lat=lat, lon=lon).astype(np.float32)
 
 
-def main():
-    tname = U.env("time_coord", "time")
-    pr_file = U.env("PR_FILE")
-    print(f"daily_netcdf: reading {pr_file} for time coordinates "
-          "(assuming without checking that all files have the same times)")
-    with xr.open_dataset(pr_file, use_cftime=True) as ds:
-        time = ds[tname].load()
+def main(datasets=None):
+    """*datasets*: optional dict of opened input datasets, one per name in VARS (see open_input);
+    default: read the framework's files."""
+    ds, _, (tname, _, _) = open_input("pr", datasets)
+    print("daily_netcdf: using the pr times for all fields "
+          "(assuming without checking that all inputs have the same times)")
+    time = ds[tname].load()
     i1, i2 = time_slice(time)
     print(f"daily_netcdf: time range indices {i1} {U.yyyymmdd(time[i1:i1+1])[0]} - "
           f"{i2} {U.yyyymmdd(time[i2:i2+1])[0]}")
@@ -91,7 +103,7 @@ def main():
         fout = day_file(var)
         if os.path.exists(fout):
             os.remove(fout)
-        da, gw = read_var(var, i1, i2)
+        da, gw = read_var(var, i1, i2, datasets)
         da = U.fill_missing_time(da)
         if grid is None:
             grid = (da.lat, da.lon, gw)

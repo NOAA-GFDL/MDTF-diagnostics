@@ -1,0 +1,53 @@
+# Example MDTF runtime config for MJO_suite: the MDTF v3 timeslice CESM2 case, 1995-2014,
+# compared with the pre-made obs figures.
+#   MDTF framework: ./mdtf -f diagnostics/MJO_suite/mjo_notebook_example.yml
+#   Headless:       <env>/bin/python -m src.standalone_html run \
+#                       diagnostics/MJO_suite/MJO_suite.ipynb \
+#                       --config diagnostics/MJO_suite/mjo_notebook_example.yml
+#   (both from the top MDTF-diagnostics directory)
+# The paths below are on NCAR's GLADE file system: change DATA_CATALOG, OBS_DATA_ROOT,
+# WORK_DIR, conda_root and conda_env_root for your system.
+#
+# List of POD(s) to run (used by the MDTF framework)
+pod_list:
+   - "MJO_suite"
+
+# Case list entries (must be unique IDs for each simulation). MJO_suite uses one case.
+# The MDTF framework only finds catalog files whose path contains the case name
+case_list:
+  "cesm_mdtfv3_timeslice" :
+    model: "CESM"
+    convention: "CESM"
+    startdate: "19950101"
+    enddate:   "20141226"
+
+### Data location settings ###
+# Required: full or relative path to ESM-intake catalog header file
+DATA_CATALOG: "/glade/u/home/bundy/diag/mdtf/catalogs/esm_catalog_CESM_timeslice_mdtfv3.20241107.json"
+# Optional: Parent directory containing observational data used by individual PODs.
+# Its MJO_suite/ must hold the obs figures the POD page links (NCEP.MJO.gif, TRMM.pr.EOF.*, ERA.*),
+# i.e. the MDTF MJO_suite obs data; the framework stops if they are missing.
+OBS_DATA_ROOT: "/glade/u/home/bundy/mdtf/inputdata/obs_data"
+# Required: Working directory location. The output goes in WORK_DIR/MDTF_output
+WORK_DIR: "/glade/campaign/cgd/amp/bundy/mdtf/working_dir/mjo_notebook"
+# Optional: Location to write final output if you don't want it in the WORK_DIR
+OUTPUT_DIR: ""
+
+### Environment Settings (used by the MDTF framework) ###
+conda_root: "/glade/u/apps/opt/miniforge/25.11"
+conda_env_root: "/glade/work/bundy/miniconda2/envs.MDTFv4.3.20260924/"
+micromamba_exe: ""
+
+### Data type settings ###
+large_file: True
+
+### Output Settings ###
+save_ps: False
+save_pp_data: False
+translate_data: True
+make_variab_tar: False
+overwrite: True
+make_multicase_figure_html: False
+### Developer settings ###
+run_pp: True
+user_pp_scripts: []

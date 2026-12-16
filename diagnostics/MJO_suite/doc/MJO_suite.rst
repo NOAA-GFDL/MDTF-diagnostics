@@ -1,6 +1,6 @@
 MJO Suite Diagnostic Module From NCAR
 =====================================
-Last update: 11/12/2026
+Last update: 12/16/2026
 
 This module computes many of the Madden-Julian Oscillation (MJO) diagnostics recommended by the
 US-CLIVAR MJO Working Group (Waliser et al. 2009), following the NCL MJO CLIVAR suite developed by
@@ -16,11 +16,14 @@ Dennis Shea at NCAR for observational data. From daily precipitation, outgoing l
   life cycle in 8 phases.
 
 Since November 2026 the module is written entirely in Python. It was ported from NCL and
-reproduces the NCL results (see `Python port`_ below).
+reproduces the NCL results (see `Python port`_ below). Since December 2026 it is driven by a
+Jupyter notebook, ``MJO_suite.ipynb``, that can be run by the MDTF framework or stand-alone
+(see `Running the notebook`_).
 
 Version & Contact info
 ----------------------
 
+- Version 2.1 (12/2026): notebook driver, stand-alone runs
 - Version 2.0 (11/2026): Python port of the NCL version
 - Version 1.0 (03/2019): NCL version, from the AMWG variability diagnostics package
 - PI: Rich Neale, NCAR
@@ -36,9 +39,12 @@ This package is distributed under the LGPLv3 license (see LICENSE.txt).
 Functionality
 -------------
 
-All scripts are in ``diagnostics/MJO_suite``. The driver ``MJO_suite.py`` runs the steps below
-in order. If step 1 or 2 fails the driver stops; if any later step fails it prints the error,
-continues with the remaining steps, and exits with a non-zero status at the end.
+All scripts are in ``diagnostics/MJO_suite``. The driver, the notebook ``MJO_suite.ipynb``, runs
+the steps below in order and shows the figures of each step. The script ``MJO_suite.py`` runs the
+same steps without the notebook (set ``"driver": "MJO_suite.py"`` in ``settings.jsonc`` to use
+it). If step 1 or 2 fails the driver stops; if any later step fails it prints the error,
+continues with the remaining steps (the notebook lists the failed steps at the end; the
+script exits with a non-zero status).
 
 1. ``daily_netcdf.py``: read the six daily fields for the analysis period, keep 40S-40N, fill
    missing days by linear interpolation in time at each grid point, and regrid every field to the
@@ -73,8 +79,9 @@ Observational comparison figures (ERA, NCEP and TRMM) are pre-computed images in
 Required programming language and libraries
 -------------------------------------------
 
-Python 3 with numpy, scipy, xarray, netCDF4, cftime, matplotlib and cartopy. These are all in the
-MDTF ``_MDTF_python3_base`` conda environment. NCL is no longer needed.
+Python 3 with numpy, scipy, xarray, netCDF4, cftime, matplotlib, cartopy, intake-esm and
+nbconvert. These are all in the MDTF ``_MDTF_python3_base`` conda environment. NCL is no longer
+needed.
 
 Required model output variables
 -------------------------------
@@ -98,6 +105,33 @@ All figures are written to ``model/`` in the POD output directory and linked fro
 - ``<CASENAME>.MJO.lag.lat.lon.<season>.png``: lag correlations (winter, summer, annual)
 - ``<CASENAME>.MJO.wave.freq.<var>.<season>.png``: wavenumber-frequency spectra
 - ``<CASENAME>.MJO.life.cycle.<season>.png`` (and ``.v2.png``): 8-phase life-cycle composites
+
+Running the notebook
+--------------------
+
+``MJO_suite.ipynb`` detects how it is run, and writes the same output in every mode: the POD page,
+figures, netCDF files, the executed notebook (``MJO_suite_ipynb.html``, linked from the POD page),
+logs and a top-level ``index.html``. It uses ``src/standalone_html.py``, shared with the
+``blocking_neale_nb`` notebook POD.
+
+1. **MDTF framework**: ``./mdtf -f diagnostics/MJO_suite/mjo_notebook_example.yml`` from the top
+   MDTF-diagnostics directory (any runtime config with ``MJO_suite`` in ``pod_list`` works). The
+   framework preprocesses the data and runs the notebook with ``jupyter nbconvert --execute``.
+2. **Headless** (no Jupyter, no framework), from the top MDTF-diagnostics directory::
+
+      <env>/bin/python -m src.standalone_html run diagnostics/MJO_suite/MJO_suite.ipynb \
+          --config diagnostics/MJO_suite/mjo_notebook_example.yml
+
+   where ``<env>`` is the ``_MDTF_python3_base`` environment directory.
+3. **Interactive**: open the notebook in Jupyter or VS Code with the ``_MDTF_python3_base`` kernel,
+   edit the run settings cell (case, catalog, dates, output directory) and run all cells.
+
+``mjo_notebook_example.yml`` is an example on NCAR GLADE paths (the MDTF v3 timeslice CESM2 case,
+1995-2014); change the catalog, obs and output paths for other systems. Stand-alone runs read the
+six variables from the ESM-intake catalog ``DATA_CATALOG`` with the framework's query and variable
+translation (e.g. ``PRECT``, ``FLUT``, ``U200`` for CESM). They do not interpolate model levels to
+pressure, so the catalog needs the 200 and 850 hPa fields. The suite works on one case; with more
+than one case in ``case_list`` only the first is used.
 
 More about the diagnostic
 -------------------------

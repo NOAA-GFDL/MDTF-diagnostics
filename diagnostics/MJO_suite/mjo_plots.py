@@ -49,8 +49,12 @@ def fig_path(name):
     return os.path.join(d, name + ".png")
 
 
+SAVED = []   # paths of the figures written, in order (the notebook shows each step's new ones)
+
+
 def save(fig, name):
     path = fig_path(name)
+    SAVED.append(path)
     fig.savefig(path, dpi=110, bbox_inches="tight")
     plt.close(fig)
     print(f"MJO_suite wrote {path}")

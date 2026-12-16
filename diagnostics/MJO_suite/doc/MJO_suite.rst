@@ -73,8 +73,9 @@ All filtering uses a 201-weight Lanczos band-pass filter for 20-100 days. Days w
 either end of the record are missing after filtering, so the record should be at least several
 years long; 10 or more years is recommended for stable EOFs and spectra.
 
-Observational comparison figures (ERA, NCEP and TRMM) are pre-computed images in
-``inputdata/obs_data/MJO_suite``; they were made with the NCL version of the module.
+Observational comparison figures (NOAA OLR CDR, IMERG precipitation and ERA5 winds, 2001-2024) are
+pre-computed images in ``inputdata/obs_data/MJO_suite``; they were made with the NCL version of
+the module (see `Observational data`_).
 
 Required programming language and libraries
 -------------------------------------------
@@ -105,6 +106,75 @@ All figures are written to ``model/`` in the POD output directory and linked fro
 - ``<CASENAME>.MJO.lag.lat.lon.<season>.png``: lag correlations (winter, summer, annual)
 - ``<CASENAME>.MJO.wave.freq.<var>.<season>.png``: wavenumber-frequency spectra
 - ``<CASENAME>.MJO.life.cycle.<season>.png`` (and ``.v2.png``): 8-phase life-cycle composites
+
+Observational data
+------------------
+
+The observation panels in ``obs_data`` were made by running this POD on observations treated as a
+model case, for 2001-2024 with IMERG precipitation. All observations are daily means on
+one 1 x 1 deg grid (cell centres 89.5S-89.5N, 0.5-359.5E), the native grid of the NOAA daily OLR
+Climate Data Record.
+
+- **OLR**: NOAA Climate Data Record (CDR) of Daily Outgoing Longwave Radiation, version 2
+  (v02r00), 1979-present (Lee 2025; https://doi.org/10.25921/9pt5-by77), produced at the
+  University of Maryland ESSIC (http://olr.umd.edu). It is derived from HIRS radiances on the
+  NOAA and MetOp polar orbiters, calibrated against broadband (ERBE/CERES) OLR, with
+  geostationary data for the diurnal cycle. NOAA documents 30 days with no data, all between
+  1980 and 1989 (1980-03-02, 03-03, 06-04; 1981-03-24 to 04-08; 1982-09-22, 23; 1983-08-03;
+  1984-01-11, 12, 12-03; 1985-09-22, 23; 1986-03-12; 1989-02-19, 20). In the distributed file 4
+  of them (1980-03-02/03, 1989-02-19/20) contain values; these were set to missing, so all 30
+  days are missing in the obs file and are filled by the POD in step 1 (linear interpolation in time).
+- **Precipitation**:
+
+  - 2001-2024 (the panels in ``obs_data``): NASA GPM IMERG Final Run V07B daily (Huffman et al.
+    2023; https://doi.org/10.5067/GPM/IMERGDF/DAY/07), 0.1 deg, averaged (area-weighted) onto the 1
+    deg grid.
+  - 1998-2019 (alternative figure set): TRMM Multi-satellite Precipitation Analysis 3B42 V7 daily
+    (Huffman et al. 2007; https://doi.org/10.5067/TRMM/TMPA/DAY/7), 0.25 deg, 50S-50N, averaged onto
+    the 1 deg grid. Each TRMM day runs from 01:30 UTC to 01:30 UTC the next day; the record ends
+    2019-12-30.
+  - 1979-1999 (alternative figure set, before the satellite records): ERA5 mean total precipitation
+    rate.
+
+- **Winds**: ERA5 reanalysis (Hersbach et al. 2020), hourly 0.25 deg pressure-level analyses,
+  averaged over the 24 hours of each UTC day and regridded conservatively to 1 deg. ERA5.1
+  (Simmons et al. 2020) is used for 2000-2006, as ECMWF recommends.
+
+The file names in ``obs_data`` give the source of each panel (CDR, IMERG or ERA5):
+``<source>.<var>.<plot>.png``, e.g. ``CDR.rlut.EOF.winter-0.png``,
+``IMERG.pr.MJO.wave.freq.summer.png`` and ``ERA5.MJO.png`` (MJO index); plots that combine fields
+name both sources, e.g. ``IMERG_ERA5.MJO.lag.lat.lon.winter.png`` (precipitation with ERA5 u850) and
+``CDR_ERA5.MJO.life.cycle.winter.png`` (OLR with ERA5 winds). A ``README.txt`` there lists the
+sources. The ``obs_data`` directory is distributed as ``MJO_suite.20261119.tar`` in the MDTF
+`Digested observational data (Globus)
+<https://app.globus.org/file-manager?origin_id=87726236-cbdd-4a91-a904-7cc1c47f8912>`__ collection.
+
+The daily observation files, the scripts that made them, and the alternative figure sets for
+TRMM (1998-2019) and ERA5 precipitation (1979-1999) are available from:
+
+- Globus collection ``620e84f2-1f5b-46b7-addd-06e9ba44cfac``, path ``/MDTF_WK_MJO_obs/``
+  (`Globus link <https://app.globus.org/file-manager?origin_id=620e84f2-1f5b-46b7-addd-06e9ba44cfac&origin_path=%2FMDTF_WK_MJO_obs%2F>`__);
+  ``instructions.txt`` there describes the files and how to run them through MDTF.
+- https://project.cgd.ucar.edu/projects/MDTF/MDTF_WK_MJO_obs/ (figures and scripts, no data).
+
+The previous observation panels (NCEP/NCAR reanalysis, ERA and TRMM, 2018) used several grids
+and periods.
+
+Observation references
+^^^^^^^^^^^^^^^^^^^^^^
+
+- Hersbach, H., and co-authors, 2020: The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.*,
+  **146**, 1999-2049, https://doi.org/10.1002/qj.3803.
+- Huffman, G. J., and co-authors, 2007: The TRMM Multisatellite Precipitation Analysis (TMPA).
+  *J. Hydrometeor.*, **8**, 38-55, https://doi.org/10.1175/JHM560.1.
+- Huffman, G. J., E. F. Stocker, D. T. Bolvin, E. J. Nelkin, and J. Tan, 2023: GPM IMERG Final
+  Precipitation L3 1 day 0.1 degree x 0.1 degree V07. NASA GES DISC,
+  https://doi.org/10.5067/GPM/IMERGDF/DAY/07.
+- Lee, H.-T., 2025: Climate Algorithm Theoretical Basis Document (C-ATBD): Outgoing Longwave
+  Radiation (OLR) - Daily. NOAA CDR Program, CDRP-ATBD-0526 Rev 2. Dataset:
+  https://doi.org/10.25921/9pt5-by77.
+- Simmons, A., and co-authors, 2020: Global stratospheric temperature bias and other stratospheric
+  aspects of ERA5 and ERA5.1. ECMWF Technical Memorandum 859, https://doi.org/10.21957/rcxqfmg0.
 
 Running the notebook
 --------------------

@@ -25,8 +25,8 @@ case_list:
 # Required: full or relative path to ESM-intake catalog header file
 DATA_CATALOG: "/glade/u/home/bundy/diag/mdtf/catalogs/esm_catalog_CESM_timeslice_mdtfv3.20241107.json"
 # Optional: Parent directory containing observational data used by individual PODs.
-# Its MJO_suite/ must hold the obs figures the POD page links (NCEP.MJO.gif, TRMM.pr.EOF.*, ERA.*),
-# i.e. the MDTF MJO_suite obs data; the framework stops if they are missing.
+# Its MJO_suite/ holds the obs figures the POD page links (CDR, IMERG and ERA5, 2001-2024:
+# MJO_suite.20261119.tar of the MDTF obs data); the framework stops if they are missing.
 OBS_DATA_ROOT: "/glade/u/home/bundy/mdtf/inputdata/obs_data"
 # Required: Working directory location. The output goes in WORK_DIR/MDTF_output
 WORK_DIR: "/glade/campaign/cgd/amp/bundy/mdtf/working_dir/mjo_notebook"

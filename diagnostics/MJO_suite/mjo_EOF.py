@@ -50,18 +50,19 @@ def main():
 
 
 def plot_maps(eof, pcvar, lat, lon, title, name):
-    lev = P.sym_levels(eof)
+    lev = P.sym_levels(eof)                        # NCL symMinMaxPlt(eof, 8, False, res): one set for all EOFs
+    cmap, norm = P.ncl_fill(P.BLWHRE, lev)
     fig = P.plt.figure(figsize=(8.5, 9))
     for n in range(eof.shape[0]):
         ax = P.map_axes(fig, eof.shape[0], 1, n + 1, LAT_S, LAT_N, 180.)
         data, clon = P.cyclic(eof[n], lon)
-        cf = ax.contourf(clon, lat, data, levels=lev, cmap=P.CMAP_BLWHRE, extend="both",
+        cf = ax.contourf(clon, lat, data, levels=lev, cmap=cmap, norm=norm, extend="both",
                          transform=ccrs.PlateCarree())
         ax.set_title(f"EOF {n + 1}", loc="left", fontsize=9)
         ax.set_title(f"{pcvar[n]:5.1f}%", loc="right", fontsize=9)
         if n == 0:
             ax.set_title(title, loc="center", fontsize=10)
-    fig.colorbar(cf, ax=fig.axes, orientation="horizontal", fraction=0.04, pad=0.05, aspect=40)
+    P.ncl_colorbar(fig, cf, ax=fig.axes, fraction=0.04, pad=0.05, aspect=40, ticks=lev)
     P.save(fig, name)
 
 

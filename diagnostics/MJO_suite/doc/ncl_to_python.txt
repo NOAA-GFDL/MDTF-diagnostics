@@ -21,7 +21,8 @@ mjo_life_cycle.py    mjo_life_cycle.ncl
 mjo_u200_index.py    mjo.ncl
 mjo_utils.py         NCL built-ins: filwgts_lanczos, wgt_runave(_leftdim), runave, dtrend,
                      taper, smth9, eofunc, eofunc_ts, esccr, escorc, linmsg_n, cd_calendar
-mjo_plots.py         NCL color tables BlWhRe, ViBlGrWhYeOrRe, precip2_17lev; map helpers
+mjo_plots.py         NCL color tables BlWhRe, ViBlGrWhYeOrRe, precip2_17lev (full tables), NCL
+                     fill-color selection, nice_mnmxintvl/symMinMaxPlt levels; map helpers
 
 Unit checks against NCL 6.6.2 (same random inputs, max relative difference)
   filwgts_lanczos(201,2,1/100,1/20,1)  5e-8  (NCL uses nw+1 in the sigma factor and normalizes
@@ -50,7 +51,11 @@ Intentional differences from the NCL version
   - mjo_xcor_lag: Fisher-z mean over the segments actually used. NCL divided by the number of
     season start dates, including a final incomplete segment (affects "annual" when the last
     year is incomplete).
-  - Figures are made with matplotlib/cartopy and look similar but not identical to NCL's.
+  - Figures are made with matplotlib/cartopy. Layout, fonts and line contours differ from NCL, but
+    the filled contours use exactly NCL's levels and colors (color tables copied from NCL 6.6.2,
+    colors picked per level as NCL cnSpanFillPalette/gsnSpreadColors does, EOF levels from
+    nice_mnmxintvl as in symMinMaxPlt). Checked against the fill colors NCL reports for each
+    plot type (23 cases) and against nice_mnmxintvl on 356 random ranges.
   - The EOF time series in mjo_EOF.ncl were passed through wgt_runave_Wrap(ts,121,1), which
     with a single weight returns the series unchanged; the Python version plots the same
     unsmoothed series.

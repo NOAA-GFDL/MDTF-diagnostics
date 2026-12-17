@@ -60,12 +60,13 @@ def main():
 
 def plot(r, lon, lat, title, name):
     lags = np.arange(-MXLAG, MXLAG + 1)
-    lev = np.round(np.arange(-1.0, 1.0001, 0.1), 2)
+    lev = np.round(np.arange(-1.0, 1.0001, 0.1), 2)      # my_cam_diags.ncl: -1..1 by 0.1, BlWhRe
+    cmap, norm = P.ncl_fill(P.BLWHRE, lev)
     fig, axes = P.plt.subplots(2, 1, figsize=(6.5, 8.5))
     for ax, (cc, cl), x, fmt in [(axes[0], (r[0], r[1]), lon, P.lon_formatter),
                                  (axes[1], (r[2], r[3]), lat, P.lat_formatter)]:
         cc, cl = U.smth9(cc, 0.5, 0.25), U.smth9(cl, 0.5, 0.25)    # optPlot@smth9 = 0.25
-        cf = ax.contourf(x, lags, cc, levels=lev, cmap=P.CMAP_BLWHRE, extend="neither")
+        cf = ax.contourf(x, lags, cc, levels=lev, cmap=cmap, norm=norm)   # |r| <= 1: no end bands (as NCL)
         lines = [v for v in lev if abs(v) > 1e-6]                  # zero line removed (NCL)
         # single-color contours: matplotlib dashes the negative ones, as NCL did
         cs = ax.contour(x, lags, cl, levels=lines, colors="k", linewidths=0.8)
@@ -77,7 +78,7 @@ def plot(r, lon, lat, title, name):
     axes[0].set_xticks(np.arange(0, 360, 60))
     axes[1].set_xticks(np.arange(-20, 21, 20))
     fig.suptitle(title)
-    fig.colorbar(cf, ax=axes, orientation="horizontal", fraction=0.04, pad=0.08, ticks=lev[::2])
+    P.ncl_colorbar(fig, cf, ax=axes, fraction=0.04, pad=0.08, ticks=lev[::2])
     P.save(fig, name)
 
 

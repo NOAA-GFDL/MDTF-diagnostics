@@ -47,7 +47,7 @@ def plot(power, wave, freq, var, season, casename, dates, name):
     work[:, np.argmin(np.abs(fsub))] = work.min()          # blank the 0th frequency (as NCL)
     lev, units = LEVELS[var]
     fig, ax = P.plt.subplots(figsize=(6.5, 7))
-    cmap, norm = P.precip_cmap(lev)
+    cmap, norm = P.ncl_fill(P.PRECIP2_17LEV, lev)
     cf = ax.contourf(fsub, wave[iw], work, levels=lev, cmap=cmap, norm=norm, extend="both")
     cs = ax.contour(fsub, wave[iw], work, levels=lev, colors="k", linewidths=0.6)
     ax.clabel(cs, fmt=lambda v: f"{v:g}".replace("0.", "."), fontsize=7)
@@ -63,7 +63,7 @@ def plot(power, wave, freq, var, season, casename, dates, name):
     ax.text(0.03, 0.96, casename, transform=ax.transAxes, va="top", fontsize=9,
             bbox=dict(facecolor="white", edgecolor="k", lw=0.5))
     fig.suptitle(f"{var}:{dates.min()} to {dates.max()}")
-    cb = fig.colorbar(cf, ax=ax, orientation="horizontal", fraction=0.05, pad=0.08, ticks=lev)
+    cb = P.ncl_colorbar(fig, cf, ax=ax, fraction=0.05, pad=0.08, ticks=lev)
     cb.ax.set_title(units, fontsize=8)
     cb.ax.tick_params(labelsize=7)
     P.save(fig, name)

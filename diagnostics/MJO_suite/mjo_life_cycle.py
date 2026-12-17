@@ -14,8 +14,9 @@ from mjo_EOF_cal import pc_file
 
 LAT_S, LAT_N = -20., 20.
 NPHASE = 8
-# NCL mjo_life_cycle.ncl levels: -40..40 by 5 with no 0 line, so -5..5 is a single white band
-LEVELS = np.concatenate([np.arange(-40, -4, 5), np.arange(5, 41, 5)])
+# NCL mjo_life_cycle.ncl levels: -40..40 by 5 (both -5..0 and 0..5 come out white in NCL's colors)
+LEVELS = np.arange(-40., 40.1, 5.)
+CMAP, NORM = P.ncl_fill(P.VIBLGRWHYEORRE, LEVELS)
 SEASONS = {"summer": ((5, 6, 7, 8, 9, 10), "May to Oct"), "winter": ((11, 12, 1, 2, 3, 4), "Nov to Apr")}
 
 
@@ -54,8 +55,7 @@ def main():
                 if nt.any():
                     xa, ua, va = (np.nanmean(a[nt], axis=0) for a in (x, u, v))
                     data, clon = P.cyclic(xa, lon)
-                    cf = ax.contourf(clon, lat, data, levels=LEVELS, extend="both", cmap=P.CMAP_VIBLGRWHYEORRE,
-                                     norm=P.mcolors.BoundaryNorm(LEVELS, 256, extend="both"),
+                    cf = ax.contourf(clon, lat, data, levels=LEVELS, extend="both", cmap=CMAP, norm=NORM,
                                      transform=ccrs.PlateCarree())
                     # thin the vectors to about every 4 deg (NCL vcMinDistanceF)
                     dlat = max(1, int(round(4.0 / abs(lat[1] - lat[0]))))
@@ -70,8 +70,7 @@ def main():
             if any(ndays):
                 ax.quiverkey(q, 0.86, 0.905, 2.0, "2 m/s", labelpos="E", coordinates="figure",
                              fontproperties={"size": 7})
-                fig.colorbar(cf, ax=fig.axes, orientation="horizontal", fraction=0.025, pad=0.04, aspect=50,
-                             ticks=LEVELS)
+                P.ncl_colorbar(fig, cf, ax=fig.axes, fraction=0.025, pad=0.04, aspect=50, ticks=LEVELS)
             fig.suptitle(f"{yr1}-{yr2}: {label}\nAnomalous: OLR, U850, V850", y=0.96)
             P.save(fig, f"{casename}.MJO.life.cycle.{season}{tail}")
 

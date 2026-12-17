@@ -67,7 +67,11 @@ script exits with a non-zero status).
 
 Shared numerical routines are in ``mjo_utils.py`` (Lanczos filter weights, weighted running
 average, detrend, taper, EOFs, lagged correlations, wavenumber-frequency spectra). Plotting helpers
-and the NCL color tables are in ``mjo_plots.py``.
+are in ``mjo_plots.py``. The filled contours use the same color tables, the same contour levels
+and the same choice of colors per level as the NCL version, so a Python figure and the NCL-drawn
+obs figure (or an older NCL figure) can be compared by eye: the same color means the same value.
+``mjo_plots.py`` lists some color changes that would show the data better; they are not made yet so
+that the comparison with NCL stays exact.
 
 All filtering uses a 201-weight Lanczos band-pass filter for 20-100 days. Days within 100 days of
 either end of the record are missing after filtering, so the record should be at least several

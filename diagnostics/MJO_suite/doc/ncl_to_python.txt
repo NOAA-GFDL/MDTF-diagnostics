@@ -56,6 +56,9 @@ Intentional differences from the NCL version
     colors picked per level as NCL cnSpanFillPalette/gsnSpreadColors does, EOF levels from
     nice_mnmxintvl as in symMinMaxPlt). Checked against the fill colors NCL reports for each
     plot type (23 cases) and against nice_mnmxintvl on 356 random ranges.
+  - Axis ranges as NCL: EOF time series use the data range in x and NCL's XY rule in y (rounded
+    outward to 1/2/3/4/5 x 10^n, at most 7 steps; matches 300 ranges drawn by NCL); map tick
+    spacing as NCL. Individual tick positions on XY axes can still differ.
   - The EOF time series in mjo_EOF.ncl were passed through wgt_runave_Wrap(ts,121,1), which
     with a single weight returns the series unchanged; the Python version plots the same
     unsmoothed series.

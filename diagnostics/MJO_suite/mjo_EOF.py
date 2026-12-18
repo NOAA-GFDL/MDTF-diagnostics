@@ -54,7 +54,7 @@ def plot_maps(eof, pcvar, lat, lon, title, name):
     cmap, norm = P.ncl_fill(P.BLWHRE, lev)
     fig = P.plt.figure(figsize=(8.5, 9))
     for n in range(eof.shape[0]):
-        ax = P.map_axes(fig, eof.shape[0], 1, n + 1, LAT_S, LAT_N, 180.)
+        ax = P.map_axes(fig, eof.shape[0], 1, n + 1, LAT_S, LAT_N, 180., lon_step=30, lat_step=20)  # NCL ticks
         data, clon = P.cyclic(eof[n], lon)
         cf = ax.contourf(clon, lat, data, levels=lev, cmap=cmap, norm=norm, extend="both",
                          transform=ccrs.PlateCarree())
@@ -75,6 +75,12 @@ def plot_ts(ts, pcvar, yrfrac, units, title, name):
         ax.plot(yrfrac, y, color="k", lw=0.3)
         ax.axhline(0, color="k", lw=0.5)
         ax.set_ylabel(units, fontsize=8)
+        # axis ranges as NCL gsn_csm_xy: x = data range, y = data range rounded outward
+        ax.set_xlim(np.nanmin(yrfrac), np.nanmax(yrfrac))
+        ax.set_ylim(*P.ncl_xy_range(np.nanmin(y), np.nanmax(y)))
+        ax.yaxis.set_major_formatter(P.mticker.FuncFormatter(P.plain_number))
+        ax.xaxis.set_major_locator(P.mticker.MaxNLocator(7, integer=True))
+        ax.xaxis.set_major_formatter(P.mticker.FormatStrFormatter("%d"))
         ax.set_title(f"EOF {n + 1}", loc="left", fontsize=9)
         ax.set_title(f"{pcvar[n]:5.1f}%", loc="right", fontsize=9)
         ax.tick_params(labelsize=8)

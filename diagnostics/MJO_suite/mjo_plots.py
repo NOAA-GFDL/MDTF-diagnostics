@@ -6,6 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.colors as mcolors  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker as mticker  # noqa: E402
 import numpy as np  # noqa: E402
 
 import mjo_utils as U  # noqa: E402
@@ -113,6 +114,31 @@ def nice_mnmxintvl(xmin, xmax, max_levels, outside=False):
     return np.ceil(xmin / step) * step, np.floor(xmax / step) * step, step
 
 
+_XY_STEPS = (1., 2., 3., 4., 5., 10., 20., 30., 40., 50., 100., 200., 300., 400., 500.)
+
+
+def ncl_xy_range(ymin, ymax):
+    """Y-axis limits NCL picks for an XY plot when trYMinF/trYMaxF are not set: the data range
+    rounded outward to a step of 1, 2, 3, 4 or 5 x 10^n, with at most 7 steps. Found by fitting
+    300 random ranges drawn with gsn_csm_xy in NCL 6.6.2 (all 300 match). Computed in float32
+    as NCL does."""
+    f = np.float32
+    lo, hi = f(ymin), f(ymax)
+    if not (np.isfinite(lo) and np.isfinite(hi)) or hi <= lo:
+        return float(ymin), float(ymax)
+    d = 10. ** (np.floor(np.log10(float(hi - lo))) - 2.)
+    for t in _XY_STEPS:
+        step = f(t * d)
+        if np.ceil(f(hi / step)) - np.floor(f(lo / step)) <= 7:
+            break
+    return float(np.floor(f(lo / step)) * step), float(np.ceil(f(hi / step)) * step)
+
+
+def plain_number(v, pos=None):
+    """Tick label as a plain decimal (NCL style: 0.00004, not 4e-05 or an offset)."""
+    return "0" if v == 0 else np.format_float_positional(np.float32(v), trim="-")
+
+
 def sym_levels(data, nlev=8):
     """Contour levels symmetric about zero, as NCL symMinMaxPlt(data, nlev, False, res)."""
     mx = float(np.nanmax(np.abs(data)))
@@ -161,7 +187,7 @@ def map_axes(fig, nrow, ncol, index, lat_s, lat_n, central_lon, lon_step=60, lat
     ax = fig.add_subplot(nrow, ncol, index, projection=proj)
     ax.set_extent([0, 359.99, lat_s, lat_n], crs=ccrs.PlateCarree())
     ax.coastlines(resolution="110m", linewidth=0.5)
-    ax.set_xticks(np.arange(-180, 180, lon_step) + (central_lon % lon_step), crs=ccrs.PlateCarree())
+    ax.set_xticks(np.arange(-180, 180, lon_step), crs=ccrs.PlateCarree())   # multiples of lon_step, as NCL
     ax.set_yticks(np.arange(np.ceil(lat_s / lat_step) * lat_step, lat_n + 0.1, lat_step),
                   crs=ccrs.PlateCarree())
     from cartopy.mpl.ticker import LatitudeFormatter, LongitudeFormatter

@@ -6,15 +6,20 @@
 //
 {
   "settings" : {
-    "driver" : "MJO_suite.py",
+    // Top script. The notebook MJO_suite.ipynb is run by the framework with
+    // "jupyter nbconvert --execute"; it can also be run stand-alone (see the notebook).
+    // MJO_suite.py runs the same steps as a plain script (set "driver" to it to use it).
+    "driver" : "MJO_suite.ipynb",
     "long_name" : "MJO diagnostics suite (from AMWG variability diagnostic package)",
     "convention" : "cesm",
     "description" : "MJO CLIVAR suite (NCAR)",
+    // The framework picks the conda env from the first language with a
+    // non-empty package list, so the list must not be empty.
     "runtime_requirements": {
-      "python3": [],
-      "ncl": ["contributed", "gsn_code", "gsn_csm", "shea_util", "diagnostics_cam"]
-    } 
-  }, //setttings
+      "python3": ["numpy", "scipy", "xarray", "netCDF4", "cftime", "matplotlib", "cartopy",
+                  "intake-esm", "nbconvert"]
+    }
+  }, //settings
   "data": {
     "frequency": "day"
   }, //data
@@ -78,5 +83,5 @@
       "dimensions": ["time", "lat", "lon"],
       "scalar_coordinates": {"lev": 850}
     }
-  } //dimensions
+  } //varlist
 }

@@ -31,7 +31,8 @@ dependencies = [
     "subprocess32==3.5.4",
     "pyyaml==6.0.1",
     "click==8.1.7",
-    "ghostscript==10.02.1",
+    # "ghostscript==10.02.1", # ghostscript refers to a python package in pip,
+    # but in conda refers to ghostscript itself, so we can't require it here
     "pybind11==2.12.0",
     "ipykernel"
 ]

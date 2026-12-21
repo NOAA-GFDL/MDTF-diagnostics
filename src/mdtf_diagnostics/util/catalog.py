@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 import itertools
 import logging
-from src import cli
+from mdtf_diagnostics import cli
 from . import ClassMaker
 
 _log = logging.getLogger(__name__)

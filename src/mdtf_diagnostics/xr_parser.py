@@ -15,7 +15,7 @@ import cf_xarray
 import xarray as xr
 import numpy as np
 
-from src import util, units
+from . import util, units
 
 import logging
 

@@ -10,7 +10,7 @@ from distutils.spawn import find_executable
 import signal
 import typing
 import subprocess
-from src import util
+from . import util
 import yaml
 import shutil
 

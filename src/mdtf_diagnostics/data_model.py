@@ -9,8 +9,8 @@ import dataclasses as dc
 import itertools
 import typing
 import collections
-from src import util
-import src.units  # fully qualify name to reduce confusion with "units" attributes
+from . import util
+from . import units as mdtf_units  # fully qualify name to reduce confusion with "units" attributes
 import logging
 
 _log = logging.getLogger(__name__)
@@ -35,7 +35,7 @@ class AbstractDMCoordinate(abc.ABC):
     @property
     @abc.abstractmethod
     def units(self):
-        """Coordinate units (str, or :class:`~src.units.Units`)."""
+        """Coordinate units (str, or :class:`~mdtf_units.Units`)."""
         pass
 
     @property
@@ -98,7 +98,7 @@ class AbstractDMDependentVariable(abc.ABC):
     @property
     @abc.abstractmethod
     def units(self):
-        """Variable units (str, or :class:`~src.units.Units`)."""
+        """Variable units (str, or :class:`~mdtf_units.Units`)."""
         pass
 
     @property
@@ -163,7 +163,7 @@ class DMBoundsDimension(AbstractDMCoordinate):
     name: str = util.MANDATORY
 
     standard_name = 'bounds'
-    units = src.units.Units('1')
+    units = mdtf_units.Units('1')
     axis = 'BOUNDS'
     bounds = None
     value = None
@@ -193,7 +193,7 @@ class _DMCoordinateShared:
     <http://cfconventions.org/Data/cf-conventions/cf-conventions-1.8/cf-conventions.html#scalar-coordinate-variables>`__.
     """
     standard_name: str = util.MANDATORY
-    units: src.units.Units = util.MANDATORY
+    units: mdtf_units.Units = util.MANDATORY
     axis: str = 'OTHER'
     bounds_var: AbstractDMCoordinateBounds = None
     value: typing.Union[int, float, str] = None
@@ -258,8 +258,8 @@ class DMCoordinate(_DMCoordinateShared, AbstractDMCoordinate):
     # [scalar] value: int or float
     standard_name: str = util.MANDATORY
     """Coordinate CF standard name."""
-    units: src.units.Units = util.MANDATORY
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = util.MANDATORY
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'OTHER'
     long_name: str = ''
 
@@ -274,8 +274,8 @@ class DMXCoordinate(_DMCoordinateShared, AbstractDMCoordinate):
     # [scalar] value: int, float, or str
     standard_name: str = util.MANDATORY
     """Coordinate CF standard name."""
-    units: src.units.Units = 'degrees_east'
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = 'degrees_east'
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'X'
     """Coordinate axis identifier. Always 'X' for this coordinate."""
     long_name: str = ''
@@ -291,8 +291,8 @@ class DMYCoordinate(_DMCoordinateShared, AbstractDMCoordinate):
     # [scalar] value: int, float, or str
     standard_name: str = util.MANDATORY
     """Coordinate CF standard name."""
-    units: src.units.Units = 'degrees_east'
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = 'degrees_east'
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'Y'
     """Coordinate axis identifier. Always 'Y' for this coordinate."""
     long_name: str = ''
@@ -309,8 +309,8 @@ class DMVerticalCoordinate(_DMCoordinateShared, AbstractDMCoordinate):
     # [scalar] value: int, float, or str
     standard_name: str = util.MANDATORY
     """Coordinate CF standard name."""
-    units: src.units.Units = "1"  # dimensionless vertical coords OK
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = "1"  # dimensionless vertical coords OK
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'Z'
     """Coordinate axis identifier. Always 'Z' for this coordinate."""
     positive: str = util.MANDATORY
@@ -345,8 +345,8 @@ class DMGenericTimeCoordinate(_DMCoordinateShared, AbstractDMCoordinate):
     # [scalar] value: int or float
     standard_name: str = 'time'
     """Coordinate CF standard name."""
-    units: src.units.Units = ""
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = ""
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'T'
     """Coordinate axis identifier. Always 'T' for this coordinate."""
     calendar: str = ""
@@ -386,8 +386,8 @@ class DMTimeCoordinate(DMGenericTimeCoordinate, AbstractDMCoordinate):
     # [scalar] value: int or float
     standard_name: str = 'time'
     """Coordinate CF standard name."""
-    units: src.units.Units = util.MANDATORY
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = util.MANDATORY
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'T'
     """Coordinate axis identifier. Always 'T' for this coordinate."""
     calendar: str = ""
@@ -413,8 +413,8 @@ class DMGenericCoordinate(_DMCoordinateShared, AbstractDMCoordinate):
     # [scalar] value: int or float
     standard_name: str = ""
     """Coordinate CF standard name."""
-    units: src.units.Units = ""
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = ""
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = "N"
     """Coordinate long name"""
     long_name: str = ""
@@ -485,8 +485,8 @@ class DMPlaceholderCoordinate(_DMCoordinateShared, _DMPlaceholderCoordinateBase)
     object."""
     standard_name: str = NotImplemented
     """Coordinate CF standard name."""
-    units: src.units.Units = NotImplemented
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = NotImplemented
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'OTHER'
     """Coordinate axis identifier ('X', 'Y', etc.)"""
     long_name: str = NotImplemented
@@ -504,8 +504,8 @@ class DMPlaceholderXCoordinate(_DMCoordinateShared, _DMPlaceholderCoordinateBase
     object."""
     standard_name: str = NotImplemented
     """Coordinate CF standard name."""
-    units: src.units.Units = NotImplemented
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = NotImplemented
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'X'
     """Coordinate axis identifier ('X', 'Y', etc.)"""
     long_name: str = NotImplemented
@@ -523,8 +523,8 @@ class DMPlaceholderYCoordinate(_DMCoordinateShared, _DMPlaceholderCoordinateBase
     object."""
     standard_name: str = NotImplemented
     """Coordinate CF standard name."""
-    units: src.units.Units = NotImplemented
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = NotImplemented
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'Y'
     """Coordinate axis identifier ('X', 'Y', etc.)"""
     long_name: str = NotImplemented
@@ -542,8 +542,8 @@ class DMPlaceholderZCoordinate(_DMCoordinateShared, _DMPlaceholderCoordinateBase
     object."""
     standard_name: str = NotImplemented
     """Coordinate CF standard name."""
-    units: src.units.Units = NotImplemented
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = NotImplemented
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'Z'
     """Coordinate axis identifier ('X', 'Y', etc.)"""
     positive: str = NotImplemented
@@ -563,8 +563,8 @@ class DMPlaceholderTCoordinate(_DMCoordinateShared, _DMPlaceholderCoordinateBase
     object."""
     standard_name: str = NotImplemented
     """Coordinate CF standard name."""
-    units: src.units.Units = NotImplemented
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = NotImplemented
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'T'
     """Coordinate axis identifier ('X', 'Y', etc.)"""
     calendar: str = NotImplemented
@@ -585,8 +585,8 @@ class DMPlaceholderNCoordinate(_DMCoordinateShared, _DMPlaceholderCoordinateBase
     object."""
     standard_name: str = NotImplemented
     """Coordinate CF standard name."""
-    units: src.units.Units = NotImplemented
-    """Coordinate units (str or :class:`~src.units.Units`)."""
+    units: mdtf_units.Units = NotImplemented
+    """Coordinate units (str or :class:`~mdtf_units.Units`)."""
     axis: str = 'N'
     """Coordinate long name"""
     long_name: str = NotImplemented
@@ -765,7 +765,7 @@ class DMDependentVariable(_DMDimensionsMixin, AbstractDMDependentVariable):
     standard_name: str = util.MANDATORY
     long_name: str = ""
     realm: str = ""
-    units: src.units.Units = ""  # not MANDATORY since may be set later from var translation
+    units: mdtf_units.Units = ""  # not MANDATORY since may be set later from var translation
     modifier: str = ""
     component: str = ""
     associated_files: str = ""
@@ -978,7 +978,7 @@ class DMVariable(DMDependentVariable, AbstractDMDependentVariable):
     # name: str             # fields inherited from DMDependentVariable
     # standard_name: str
     # modifier: str
-    # units: src.units.Units
+    # units: mdtf_units.Units
     # dims: list            # fields inherited from _DMDimensionsMixin
     # scalar_coords: list
     pass

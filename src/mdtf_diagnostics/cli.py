@@ -5,7 +5,7 @@ import os
 import pathlib
 import yaml
 from datetime import datetime
-from src import util
+from . import util
 
 import logging
 

@@ -16,7 +16,7 @@ repo, which is included as a git subtree under ``/data``.
 import os
 import re
 import dataclasses as dc
-from src import util
+from . import util
 
 import logging
 _log = logging.getLogger(__name__)

@@ -7,8 +7,8 @@ import dataclasses as dc
 import glob
 import typing
 import pathlib
-from src import util, data_model, units
-from src.units import Units
+from . import util, data_model, units
+from .units import Units
 
 import logging
 

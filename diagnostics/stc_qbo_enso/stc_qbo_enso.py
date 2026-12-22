@@ -617,7 +617,7 @@ def enso_index(seasonal):
     anom = np.true_divide(anom, np.nanstd(sstindex))
 
     # Get the unique years from "seasonal" and then remove the last one, which is not needed
-    years = [v for v in set(np.sort(seasonal.time.dt.year.values))]
+    years = sorted(set(seasonal.time.dt.year.values))
     nina_years = [years[i] for i, v in enumerate(anom) if v <= -1]
     nino_years = [years[i] for i, v in enumerate(anom) if v >= 1]
 
@@ -706,7 +706,7 @@ def qbo_index(seasonal):
     anom = np.true_divide(anom, np.nanstd(qboindex))
 
     # Get the unique years from "seasonal" and then remove the last one, which is not needed
-    years = [v for v in set(np.sort(seasonal.time.dt.year.values))]
+    years = sorted(set(seasonal.time.dt.year.values))
     eqbo_years = [years[i] for i, v in enumerate(anom) if v <= -1]
     wqbo_years = [years[i] for i, v in enumerate(anom) if v >= 1]
 
@@ -1128,7 +1128,7 @@ if switch == 1:
         anom = np.true_divide(anom, np.nanstd(qboindex))
 
         # Get the unique years from "seasonal" and then remove the last one, which is not needed
-        years = [v for v in set(np.sort(seasonal.time.dt.year.values))]
+        years = sorted(set(seasonal.time.dt.year.values))
         eqbo_years = [years[i] for i, v in enumerate(anom) if v <= -1]
         wqbo_years = [years[i] for i, v in enumerate(anom) if v >= 1]
 

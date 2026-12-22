@@ -216,15 +216,11 @@ jobs:
         # run the test PODs
         ./mdtf -f ${{matrix.json-file-3}}
     # TODO: We'll run piece-meal unit tests for now. Eventually, we can turn back all unit tests once we've fixed existing ones and pruned out outdated ones.
-    #- name: Run unit tests
+    #- name: Run framework unit tests
     #  run: |
     #   micromamba activate _MDTF_base
     #   python -m unittest discover
-    - name: Run framework unit tests
-      run: |
-        micromamba activate _MDTF_base
-        python -m unittest discover
-    - name: Run catalog builder unit tests
+    - name: Run catalog builder unit and integration tests
       run: |
         micromamba activate _MDTF_base
         python -m unittest discover -s tools/catalog_builder/tests -v

@@ -173,9 +173,10 @@ def setup_catalog() -> dict:
         catalog_info[k] = ""
     return catalog_info
 
-# custom parser for GFDL am5 data that uses fieldlist metadata and the DRS to populate
-# required catalog fields
 def parse_gfdl_am5_data(file_name: str):
+    """Custom parser for GFDL am5 data that uses fieldlist metadata and the DRS to populate
+    required catalog fields.
+    """
     catalog_info = setup_catalog()
     file = pathlib.Path(file_name)  # uncomment when ready to run
 
@@ -233,9 +234,12 @@ def parse_gfdl_am5_data(file_name: str):
 
     return catalog_info
 
-# custom parser for pp data stored on GFDL archive filesystem
-# assumed DRS of [root_dir]/pp/[realm]/[analysis type (e.g, 'ts')]/[frequency]/[chunk size (e.g., 1yr, 5yr)]
 def parse_gfdl_pp_ts(file_name: str):
+    """Custom parser for pp data stored on GFDL archive filesystem.
+
+    Assumed DRS of [root_dir]/pp/[realm]/[analysis type (e.g, 'ts')]/[frequency]/
+    [chunk size (e.g., 1yr, 5yr)].
+    """
     catalog_info = setup_catalog()
     # files = sorted(glob.glob(os.path.join(file_name,'*.nc')))  # debug comment when ready to run
     # file = pathlib.Path(files[0])  # debug comment when ready to run
@@ -279,9 +283,10 @@ def parse_gfdl_pp_ts(file_name: str):
     
     return catalog_info
 
-# custom parser for CESM data that uses fieldlist metadata and the DRS to populate
-# required catalog fields. Bas
 def parse_cesm(file_name: str):
+    """Custom parser for CESM data that uses fieldlist metadata and the DRS to populate
+    required catalog fields.
+    """
     catalog_info = setup_catalog()
     catalog_info.update({"path": file_name})
     catalog_info.update({"activity_id": "CESM"})
@@ -320,15 +325,16 @@ def parse_cesm(file_name: str):
     return new_catalog
 
 
-# custom parser for single time-slice CESM output files named <case>.<variable>.<frequency>.nc
-# with no embedded date range (e.g., cesm_mdtfv3_timeslice.T.1hrPt.nc). This DRS mixes native
-# CESM/CAM variable names with a CMIP6-style frequency suffix (e.g. 'Pt' for instantaneous
-# sampling) instead of a CESM history stream (h0, h1, ...), so neither the stock
-# parse_cesm_timeseries (expects a stream + date range) nor a CMIP6 parser (expects CMIP
-# variable_ids) can handle it. parse_nc_file/parse_cesm can also mis-identify the variable
-# when the file contains multiple variables with a long_name attribute (e.g., P0, hyam), so
-# the variable is taken directly from the file name instead.
 def parse_cesm_mdtfv3_timeslice(file_name: str):
+    """Custom parser for single time-slice CESM output files named <case>.<variable>.<frequency>.nc
+    with no embedded date range (e.g., cesm_mdtfv3_timeslice.T.1hrPt.nc). This DRS mixes native
+    CESM/CAM variable names with a CMIP6-style frequency suffix (e.g. 'Pt' for instantaneous
+    sampling) instead of a CESM history stream (h0, h1, ...), so neither the stock
+    parse_cesm_timeseries (expects a stream + date range) nor a CMIP6 parser (expects CMIP
+    variable_ids) can handle it. parse_nc_file/parse_cesm can also mis-identify the variable
+    when the file contains multiple variables with a long_name attribute (e.g., P0, hyam), so
+    the variable is taken directly from the file name instead.
+    """
     catalog_info = setup_catalog()
     file = pathlib.Path(file_name)
     catalog_info.update({"path": str(file)})
@@ -403,17 +409,18 @@ def parse_cesm_mdtfv3_timeslice(file_name: str):
     return catalog_info
 
 
-# custom parser for GFDL fregrid-remapped output named
-# <case>.<time_range>.<variable_id>.<frequency>.nc (the case name itself contains dots, e.g.
-# GFDL.CM4.AMIP.1979010100-1983123123.hfls.6hr.nc), stored under a <frequency>/ subdirectory.
-# This differs from the DRS assumed by parse_gfdl_pp_ts (fixed realm.time_range.variable_id.nc
-# layout), so fields are taken from the end of the filename stem instead. parse_nc_file is not
-# used here because these files also carry lat_bnds/lon_bnds variables with their own
-# long_name/units attributes, and parse_nc_file's variable scan ends up using those to
-# overwrite the actual data variable's metadata. Variables mostly use CMOR names (hfls, hus,
-# ta, ...), so realm/standard_name/units are looked up from fieldlist_CMIP.jsonc first,
-# falling back to fieldlist_GFDL.jsonc for native GFDL names (e.g. slp) not in the CMIP tables.
 def parse_gfdl_fregrid_ts(file_name: str):
+    """Custom parser for GFDL fregrid-remapped output named
+    <case>.<time_range>.<variable_id>.<frequency>.nc (the case name itself contains dots, e.g.
+    GFDL.CM4.AMIP.1979010100-1983123123.hfls.6hr.nc), stored under a <frequency> subdirectory.
+    This differs from the DRS assumed by parse_gfdl_pp_ts (fixed realm.time_range.variable_id.nc
+    layout), so fields are taken from the end of the filename stem instead. parse_nc_file is not
+    used here because these files also carry lat_bnds/lon_bnds variables with their own
+    long_name/units attributes, and parse_nc_file's variable scan ends up using those to
+    overwrite the actual data variable's metadata. Variables mostly use CMOR names (hfls, hus,
+    ta, ...), so realm/standard_name/units are looked up from fieldlist_CMIP.jsonc first,
+    falling back to fieldlist_GFDL.jsonc for native GFDL names (e.g. slp) not in the CMIP tables.
+    """
     catalog_info = setup_catalog()
     file = pathlib.Path(file_name)
     catalog_info.update({"path": str(file)})

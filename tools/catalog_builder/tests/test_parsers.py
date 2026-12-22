@@ -24,6 +24,7 @@ class TestCustomCatalogParsers(unittest.TestCase):
         self.data_dir = pathlib.Path(self.temp_dir.name)
 
     def test_cesm_timeslice_uses_filename_variable_and_infers_metadata(self):
+        """Parse a temporary NetCDF fixture using its filename and contents."""
         file_path = self.data_dir / "cesm.case.with.dots.T.1hrPt.nc"
         dataset = xr.Dataset(
             {
@@ -58,21 +59,25 @@ class TestCustomCatalogParsers(unittest.TestCase):
         self.assertEqual(catalog["frequency"], "1hr")
         self.assertEqual(catalog["cell_methods"], "time: point")
         self.assertEqual(catalog["experiment_id"], "cesm_mdtfv3_timeslice")
+        self.assertEqual(catalog["units"], "K")
         self.assertEqual(catalog["standard_name"], "air_temperature")
         self.assertEqual(catalog["realm"], "atmos")
         self.assertEqual(catalog["time_range"], "20000101:000000-20000102:000000")
 
-        averaged_path = self.data_dir / "cesm_mdtfv3_timeslice.T.1hr.nc"
-        dataset.to_netcdf(averaged_path, engine="netcdf4")
-        averaged_catalog = parsers.parse_cesm_mdtfv3_timeslice(
-            str(averaged_path)
+        # With no cell_methods attribute, the same data without "Pt" gets time: mean inferred.
+        mean_time_path = self.data_dir / "cesm_mdtfv3_timeslice.T.1hr.nc"
+        dataset.to_netcdf(mean_time_path, engine="netcdf4")
+        mean_time_catalog = parsers.parse_cesm_mdtfv3_timeslice(
+            str(mean_time_path)
         )
-        self.assertEqual(averaged_catalog["cell_methods"], "time: mean")
+        self.assertEqual(mean_time_catalog["cell_methods"], "time: mean")
 
     def test_gfdl_fregrid_uses_cmip_fieldlist_for_missing_metadata(self):
+        """Parse a temporary NetCDF fixture and fill missing metadata from CMIP."""
         file_path = self.data_dir / (
             "GFDL.CM4.AMIP.1979010100-1983123123.hfls.6hr.nc"
         )
+        # units and standard_name are omitted; realm is absent, so the fieldlist fills them.
         dataset = xr.Dataset(
             {
                 "hfls": (
@@ -108,6 +113,7 @@ class TestCustomCatalogParsers(unittest.TestCase):
         self.assertEqual(catalog["cell_methods"], "time: mean")
 
     def test_gfdl_fregrid_falls_back_to_native_gfdl_fieldlist(self):
+        """Parse a temporary NetCDF fixture using native GFDL metadata."""
         file_path = self.data_dir / (
             "GFDL.CM4.AMIP.1979010100-1983123123.slp.6hr.nc"
         )
@@ -125,15 +131,19 @@ class TestCustomCatalogParsers(unittest.TestCase):
 
         catalog = parsers.parse_gfdl_fregrid_ts(str(file_path))
 
+        # slp is absent from the CMIP fieldlist. It comes from the GFDL fieldlist.
         self.assertNotIn(parsers.INVALID_ASSET, catalog)
         self.assertEqual(catalog["standard_name"], "air_pressure_at_mean_sea_level")
         self.assertEqual(catalog["realm"], "atmos")
         self.assertEqual(catalog["units"], "Pa")
 
     def test_custom_parsers_reject_malformed_filenames(self):
+        """Verify both custom parsers reject filenames missing dot-delimited fields."""
+        # CESM needs dot-delimited case, variable, and frequency components.
         cesm_catalog = parsers.parse_cesm_mdtfv3_timeslice(
             str(self.data_dir / "not-a-timeslice.nc")
         )
+        # Fregrid needs dot-delimited time-range, variable, and frequency components.
         gfdl_catalog = parsers.parse_gfdl_fregrid_ts(
             str(self.data_dir / "not-a-fregrid-file.nc")
         )
@@ -142,7 +152,7 @@ class TestCustomCatalogParsers(unittest.TestCase):
         self.assertIn(parsers.INVALID_ASSET, gfdl_catalog)
 
 
-class TestDatasetParserDispatch(unittest.TestCase):
+class TestDatasetParserSelection(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
@@ -157,7 +167,7 @@ class TestDatasetParserDispatch(unittest.TestCase):
             "dataset_id": None,
         }
 
-    def _assert_dispatch(self, convention, dataset_id, expected_parser):
+    def _assert_parser_selection(self, convention, dataset_id, expected_parser):
         self.config["convention"] = convention
         self.config["dataset_id"] = dataset_id
         self.config_path.write_text(yaml.safe_dump(self.config))
@@ -178,14 +188,16 @@ class TestDatasetParserDispatch(unittest.TestCase):
         )
 
     def test_cesm_timeslice_dataset_id_selects_custom_parser(self):
-        self._assert_dispatch(
+        """Verify CESM timeslice dataset IDs select the matching parser."""
+        self._assert_parser_selection(
             "cesm",
             "cesm_timeslice",
             catalog_builder.parsers.parse_cesm_mdtfv3_timeslice,
         )
 
     def test_gfdl_fregrid_dataset_id_selects_custom_parser(self):
-        self._assert_dispatch(
+        """Verify GFDL fregrid dataset IDs select the matching parser."""
+        self._assert_parser_selection(
             "gfdl",
             "fregrid_ts",
             catalog_builder.parsers.parse_gfdl_fregrid_ts,

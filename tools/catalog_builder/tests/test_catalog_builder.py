@@ -6,16 +6,76 @@ from unittest import mock
 
 import yaml
 
-# The unittest discovery adds this tests/ directory, not the catalog_builder/ directory.
-# Add catalog_builder/ to the python import path so the standalone catalog_builder module
-# and its sibling parsers module can be imported.
+########################################################################################
+# NOTE:
+# Import catalog_builder and its sibling parsers module as top-level modules.
+# Add the directory containing both to sys.path.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 import catalog_builder
 
 
 class TestCatalogBuilder(unittest.TestCase):
+    def test_catalog_classes_use_convention_defaults(self):
+        """Lock down each convention's parser and grouping defaults.
+
+        This catches accidental changes to catalog configuration.
+        """
+        catalog_defaults = (
+            (
+                catalog_builder.CatalogCMIP,
+                catalog_builder.parse_cmip6,
+                [
+                    "activity_id",
+                    "institution_id",
+                    "source_id",
+                    "experiment_id",
+                    "frequency",
+                    "member_id",
+                    "table_id",
+                    "grid_label",
+                    "realm",
+                    "variant_label",
+                ],
+            ),
+            (
+                catalog_builder.CatalogGFDL,
+                catalog_builder.parsers.parse_gfdl_pp_ts,
+                [
+                    "activity_id",
+                    "institution_id",
+                    "experiment_id",
+                    "frequency",
+                    "member_id",
+                    "realm",
+                ],
+            ),
+            (
+                catalog_builder.CatalogCESM,
+                catalog_builder.parsers.parse_cesm,
+                [
+                    "activity_id",
+                    "institution_id",
+                    "experiment_id",
+                    "frequency",
+                    "member_id",
+                    "realm",
+                ],
+            ),
+        )
+
+        for catalog_class, parser, groupby_attrs in catalog_defaults:
+            # Check that all catalog classes use the expected parser and grouping attributes.
+            with self.subTest(catalog_class=catalog_class.__name__):
+                catalog = catalog_class()
+
+                self.assertIs(catalog.file_parse_method, parser)
+                self.assertEqual(catalog.groupby_attrs, groupby_attrs)
+
     def test_build_and_save_catalog(self):
+        """Check forwarded settings with a mock, without running ecgtools.
+        In other words, verify that the catalog builder is called with the expected arguments.
+        """
         data_paths = ["/data/model"]
         exclude_patterns = ["*/temporary/*"]
         include_patterns = ["*.nc"]
@@ -59,6 +119,7 @@ class TestCatalogBuilder(unittest.TestCase):
         )
 
     def test_load_config_reads_yaml_file(self):
+        """Verify a YAML config file is loaded as a Python mapping."""
         config = {
             "convention": "cmip",
             "data_root_dirs": ["/data/model"],

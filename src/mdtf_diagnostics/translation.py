@@ -9,6 +9,7 @@ import typing
 import pathlib
 from . import util, data_model, units
 from .units import Units
+from pathlib import Path
 
 import logging
 
@@ -16,6 +17,8 @@ _log = logging.getLogger(__name__)
 
 _NO_TRANSLATION_CONVENTION = 'no_translation'  # naming convention for disabling translation
 
+_THIS_FILE = Path(__file__).resolve()
+_REPO_ROOT = str((_THIS_FILE.parent / '..' / '..').resolve()) # moves two dirs up
 
 @util.mdtf_dataclass
 class TranslatedVarlistEntry(data_model.DMVariable):
@@ -527,7 +530,7 @@ class VariableTranslator(metaclass=util.Singleton):
     aliases: util.WormDict
     _unittest: bool = False
 
-    def __init__(self, code_root=None, unittest=False):
+    def __init__(self, code_root=_REPO_ROOT, unittest=False):
         self._unittest = unittest
         self.conventions = util.WormDict()
         self.aliases = util.WormDict()
@@ -540,7 +543,7 @@ class VariableTranslator(metaclass=util.Singleton):
             self.aliases[model] = conv_name
         self.conventions[conv_name] = Fieldlist.from_struct(d, file_path, log=log)
 
-    def read_conventions(self, code_root: str, unittest=False):
+    def read_conventions(self, code_root: str = _REPO_ROOT, unittest=False):
         """ Read in the conventions from the Fieldlists and populate the convention attribute. """
         if unittest:
             # value not used, when we're testing will mock out call to read_json

@@ -3,9 +3,7 @@
 import dataclasses as dc
 import itertools
 import typing
-from src import util
-from src import data_model
-from src import translation
+from . import util, data_model, translation
 import os
 import logging
 

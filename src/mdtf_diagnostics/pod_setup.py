@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 import subprocess
 
-from src import cli, util
+from . import cli, util
 import dataclasses as dc
 from distutils.spawn import find_executable
 

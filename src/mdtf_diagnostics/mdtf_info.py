@@ -4,7 +4,7 @@ and for online help.
 import os
 import collections
 from json import JSONDecodeError
-from src import util
+from . import util
 
 import logging
 _log = logging.getLogger(__name__)

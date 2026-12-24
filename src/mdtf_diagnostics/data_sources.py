@@ -2,7 +2,7 @@
 """
 import io
 import dataclasses
-from src import util, varlist_util
+from . import util, varlist_util
 
 import logging
 

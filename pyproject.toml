@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mdtf_diagnostics"
+version = "4.3.0"
+authors = [
+  { name="MDTF Collaboration" },
+]
+maintainers = [
+    { name = "Janice Kim", email= "janice.kim@noaa.gov" }
+]
+description = "Process-oriented diagnostics for weather and climate simulations"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "numpy==1.26.4",
+    "netCDF4==1.6.4",
+    "cftime==1.6.2",
+    "xarray==2025.1.2",
+    "cf_xarray==0.8.4",
+    "matplotlib==3.8.2",
+    "pandas==2.2.2",
+    "pint==0.24.3",
+    "dask==2025.2.0",
+    "ecgtools==2024.7.31",
+    "cfunits==3.3.6",
+    "intake==2.0.8",
+    "intake-esm==2025.2.3",
+    "subprocess32==3.5.4",
+    "pyyaml==6.0.1",
+    "click==8.1.7",
+    # "ghostscript==10.02.1", # ghostscript refers to a python package in pip,
+    # but in conda refers to ghostscript itself, so we can't require it here
+    "pybind11==2.12.0",
+    "ipykernel"
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "LGPL-3.0-only"
+license-files = ["LICEN[CS]E*"]
+
+[project.urls]
+Homepage = "https://github.com/NOAA-GFDL/MDTF-diagnostics"
+Issues = "https://github.com/NOAA-GFDL/MDTF-diagnostics/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mdtf_diagnostics"]
+
+[tool.hatch.metadata]
+allow-direct-references = true

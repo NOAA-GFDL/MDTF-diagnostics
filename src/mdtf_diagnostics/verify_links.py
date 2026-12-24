@@ -25,7 +25,7 @@ import re
 import urllib.parse
 import urllib.request
 import urllib.error
-from src import util
+from . import util
 
 import logging
 

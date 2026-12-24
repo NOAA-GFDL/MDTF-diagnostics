@@ -48,7 +48,7 @@ import warnings
 
 import cftime
 
-from src import util
+from mdtf_diagnostics import util
 
 import logging
 

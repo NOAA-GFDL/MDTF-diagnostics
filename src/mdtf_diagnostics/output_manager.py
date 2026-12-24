@@ -8,7 +8,7 @@ import glob
 import io
 import shutil
 import yaml
-from src import util, verify_links
+from . import util, verify_links
 
 import logging
 _log = logging.getLogger(__name__)

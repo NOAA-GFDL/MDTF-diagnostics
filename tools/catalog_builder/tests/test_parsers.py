@@ -2,7 +2,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock
 
 import click.testing
 import xarray as xr
@@ -173,9 +173,9 @@ class TestDatasetParserSelection(unittest.TestCase):
         self.config_path.write_text(yaml.safe_dump(self.config))
 
         with (
-            mock.patch.object(catalog_builder.CatalogBase, "cat_builder"),
-            mock.patch.object(catalog_builder.CatalogBase, "call_save"),
-            mock.patch.object(catalog_builder.CatalogBase, "call_build") as build,
+            unittest.mock.patch.object(catalog_builder.CatalogBase, "cat_builder"),
+            unittest.mock.patch.object(catalog_builder.CatalogBase, "call_save"),
+            unittest.mock.patch.object(catalog_builder.CatalogBase, "call_build") as build,
         ):
             result = click.testing.CliRunner().invoke(
                 catalog_builder.main, ["--config", str(self.config_path)]

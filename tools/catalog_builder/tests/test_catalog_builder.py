@@ -2,7 +2,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock
 
 import yaml
 
@@ -82,9 +82,9 @@ class TestCatalogBuilder(unittest.TestCase):
         output_dir = "/output/catalogs"
         output_filename = "model_catalog"
 
-        with mock.patch.object(catalog_builder, "Builder") as builder_class:
+        with unittest.mock.patch.object(catalog_builder, "Builder") as builder_class:
             builder = builder_class.return_value
-            built_catalog = mock.Mock()
+            built_catalog = unittest.mock.Mock()
             builder.build.return_value = built_catalog
             catalog = catalog_builder.CatalogCMIP()
 

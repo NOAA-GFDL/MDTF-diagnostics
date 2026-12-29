@@ -7,3 +7,4 @@ dependencies:
 - ncl=6.6.2
 - nco=5.1.7
 - pyyaml=6.0.1
+- jasper<4.3.0
